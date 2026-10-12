@@ -1,51 +1,57 @@
-import { useHealth } from '../hooks/useHealth.js';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router';
+import Navbar from '../components/layout/Navbar.jsx';
+import Footer from '../components/layout/Footer.jsx';
+import Hero from '../components/home/Hero.jsx';
+import LiveStatus from '../components/home/LiveStatus.jsx';
+import Marquee from '../components/home/Marquee.jsx';
+import StatStrip from '../components/home/StatStrip.jsx';
+import Rates from '../components/home/Rates.jsx';
+import Steps from '../components/home/Steps.jsx';
+import Gallery from '../components/home/Gallery.jsx';
+import Hours from '../components/home/Hours.jsx';
+import Location from '../components/home/Location.jsx';
+import SectionHeading from '../components/ui/SectionHeading.jsx';
+import { useConfig } from '../hooks/useConfig.js';
 
-// Slice 0 placeholder: proves the browser reaches the API through the /api proxy.
 export default function Home() {
-  const { data, isPending, isError, error, refetch, isFetching } = useHealth();
+  // `config` is undefined while loading; each section shows skeletons for its numbers until then.
+  const { data: config, isError } = useConfig();
+
+  // Arriving at /#rates from another page: the browser tries to scroll before React
+  // has rendered the section, so do it ourselves once the page is mounted.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }, [hash]);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-8 px-5 py-16">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">Slice 0 · Pipeline check</p>
-        <h1 className="mt-3 text-5xl font-black uppercase leading-none tracking-tight">
-          B2B Billiards<span className="text-accent">.</span>
-        </h1>
-      </div>
+    <>
+      <Navbar />
+      <main>
+        <Hero />
+        <LiveStatus config={config} />
+        <Marquee config={config} />
+        <StatStrip config={config} />
+        <Rates config={config} isError={isError} />
+        <Steps />
+        <Gallery />
 
-      <section className="rounded-2xl border border-line bg-surface p-5" aria-live="polite">
-        {isPending && <p className="text-muted">Checking the API…</p>}
-
-        {isError && (
-          <p className="text-danger">
-            API unreachable: {error.message} ({error.status ?? 'network'})
-          </p>
-        )}
-
-        {data && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-            <dt className="text-muted">API</dt>
-            <dd className="text-ok">ok</dd>
-            <dt className="text-muted">Database</dt>
-            <dd className={data.db === 'connected' ? 'text-ok' : 'text-danger'}>{data.db}</dd>
-            <dt className="text-muted">Server time (UTC)</dt>
-            <dd>{data.time}</dd>
-            <dt className="text-muted">Your IP as seen by the server</dt>
-            <dd className="break-all">{data.ip}</dd>
-            <dt className="text-muted">Forwarded for</dt>
-            <dd className="break-all">{data.forwardedFor ?? 'none'}</dd>
-          </dl>
-        )}
-      </section>
-
-      <button
-        type="button"
-        onClick={() => refetch()}
-        disabled={isFetching}
-        className="min-h-11 self-start rounded-lg bg-accent px-5 font-semibold text-accent-ink disabled:opacity-60"
-      >
-        {isFetching ? 'Checking…' : 'Check again'}
-      </button>
-    </main>
+        <section className="py-16 md:py-28">
+          <div className="container-page grid gap-10 md:grid-cols-2 md:gap-16">
+            <SectionHeading label="Visit" title="Come play" />
+            <div className="space-y-12">
+              <div id="hours" className="scroll-mt-24">
+                <Hours config={config} />
+              </div>
+              <div id="location" className="scroll-mt-24">
+                <Location config={config} />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer config={config} />
+    </>
   );
 }

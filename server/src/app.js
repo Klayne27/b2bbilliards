@@ -2,6 +2,8 @@ import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import healthRoutes from './routes/health.js';
+import publicRoutes from './routes/public.js';
+import bookingRoutes from './routes/bookings.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -15,6 +17,8 @@ export function createApp() {
   app.use(express.json({ limit: '10kb' }));
 
   app.use('/api', healthRoutes);
+  app.use('/api/public', publicRoutes);
+  app.use('/api/bookings', bookingRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

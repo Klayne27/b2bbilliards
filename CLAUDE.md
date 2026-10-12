@@ -6,7 +6,7 @@ Booking website for a 3-table billiards hall in the Philippines. Solo developer,
 Read `BLUEPRINT.md` before every task. After every task, tick its checkboxes and add a row to its Progress log.
 
 ## Stack
-- client/: React (Vite), Tailwind, React Router, TanStack Query, dayjs. Deployed on Netlify.
+- client/: React (Vite), Tailwind, React Router, TanStack Query. Deployed on Netlify.
 - server/: Node, Express, Mongoose (MongoDB Atlas), Zod, express-session. Deployed on Render.
 - Cloudinary for the GCash QR and payment screenshots.
 - Plain JavaScript (ESM). No TypeScript, no Zustand, no Socket.IO, no PWA.
@@ -44,5 +44,5 @@ Read `BLUEPRINT.md` before every task. After every task, tick its checkboxes and
 
 ## Testing
 - `npm test` in server/ runs `node --test`.
-- Run `node src/scripts/concurrencyCheck.js` after any change to booking creation.
+- Run `npm run check:concurrency` in server/ after any change to booking creation (dev database only).
 - Each slice lists its manual tests in BLUEPRINT.md; run them before marking the slice done.

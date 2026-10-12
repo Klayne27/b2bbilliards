@@ -1,14 +1,15 @@
-import { Link } from 'react-router';
+import Button from '../components/ui/Button.jsx';
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 px-5">
-      <h1 className="text-5xl font-black uppercase leading-none tracking-tight">
+    <main className="container-page flex min-h-dvh flex-col justify-center gap-6">
+      <p className="label text-muted">Error 404</p>
+      <h1 className="display text-[clamp(2.25rem,8vw,4.5rem)]">
         Page not found<span className="text-accent">.</span>
       </h1>
-      <Link to="/" className="text-accent underline underline-offset-4">
+      <Button to="/" variant="ghost" className="self-start">
         Back to home
-      </Link>
+      </Button>
     </main>
   );
 }

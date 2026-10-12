@@ -1,3 +1,3 @@
 import { http } from './http.js';
 
-export const getHealth = () => http('/health');
+export const getConfig = () => http('/public/config');

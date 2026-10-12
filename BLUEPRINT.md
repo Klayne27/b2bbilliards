@@ -35,7 +35,8 @@ A fast, mobile-first website for a 3-table billiards hall in the Philippines. Cu
 | D10 | `express-session` + `connect-mongo`, bcrypt password hash | Server-side sessions are boring and revocable; no JWT handling to get wrong. |
 | D11 | No Zustand | The booking flow is one page with one `useReducer`; after the booking is created its state lives on the server. |
 | D12 | Proof images go browser → Express (multer, memory) → Cloudinary | Type and size limits are enforced in one place we control. |
-| D13 | Time handling with `dayjs` (utc + timezone plugins) on both sides | Small and proven. Store UTC `Date`s; convert to Asia/Manila only at the edges. |
+| D13 | No date library. Manila time is a fixed UTC+8 offset in `server/src/lib/time.js`; the client formats with the built-in `Intl` | The Philippines has no daylight saving time, so the conversion is one line and fully unit-tested. (Replaces the earlier plan to use `dayjs`.) |
+| D19 | "One unpaid hold per mobile" is a partial unique index (`mobile`, where `status = pending_payment`) | Same idea as the slot guard: the database enforces it, so two simultaneous requests cannot both get a hold. |
 | D14 | Booking lookup needs reference code **and** mobile number, sent by POST | Neither alone is enough; the mobile number stays out of URLs and logs. |
 | D15 | Tests use Node's built-in `node --test`; dev uses `node --watch` and `--env-file` | No test runner, nodemon, or dotenv dependencies. |
 | D16 | Gallery, address, and map are static client content | The owner changes these rarely; an admin gallery is not worth the build. |
@@ -96,8 +97,8 @@ server/
 `time.js` and `phone.js` exist in both folders on purpose (no shared package). They are tiny; keep them in sync by hand.
 
 **Dependencies (the approved list; anything else needs asking)**
-- server: `express`, `mongoose`, `zod`, `express-session`, `connect-mongo`, `bcryptjs`, `express-rate-limit`, `helmet`, `multer`, `cloudinary`, `dayjs`
-- client: `react`, `react-dom`, `react-router`, `@tanstack/react-query`, `tailwindcss`, `@tailwindcss/vite`, `dayjs`, `@fontsource-variable/archivo`, `@fontsource/jetbrains-mono`
+- server: `express`, `mongoose`, `zod`, `express-session`, `connect-mongo`, `bcryptjs`, `express-rate-limit`, `helmet`, `multer`, `cloudinary`
+- client: `react`, `react-dom`, `react-router`, `@tanstack/react-query`, `tailwindcss`, `@tailwindcss/vite`, `@fontsource-variable/archivo`, `@fontsource/jetbrains-mono`
 - client build tooling (dev dependencies): `vite`, `@vitejs/plugin-react`
 - Latest stable versions at scaffold time, on the current Node LTS (pinned via `engines`).
 - Packages are installed in the slice that first uses them, not all up front.
@@ -129,7 +130,7 @@ Indexes
 - `{ ref: 1 }` unique
 - `{ startAt: 1 }` — timeline and list queries
 - `{ status: 1, holdExpiresAt: 1 }` — expiry sweep
-- `{ mobile: 1 }` — search and the per-mobile limit
+- `{ mobile: 1 }` **unique, partial** (`status: "pending_payment"`) — one unpaid hold per mobile number (D19)
 
 Guard rules that must not be broken
 - In the Mongoose schema `slotKeys` has `default: undefined`. Mongoose otherwise defaults arrays to `[]`, and an empty array is still indexed, so two released bookings would collide.
@@ -365,20 +366,22 @@ Each slice is deployable and ends with an entry in the Progress log.
 
 ### Slice 1 — Design system and Home (static)
 **Goal:** the Home page looks finished, driven by real settings.
-- [ ] Tokens, fonts, and `ui/` components
-- [ ] `Settings` model, seed script, `GET /public/config`
-- [ ] All Home sections with placeholder photos and copy; status card shows hours only for now
+- [x] Tokens, fonts, and `ui/` components (`Button`, `Badge`, `Card`, `Alert`, `Skeleton`, `SectionHeading`; `Field` and `Sheet` are built in Slice 3, where they are first used)
+- [x] `Settings` model, seed script, `GET /public/config`
+- [x] All Home sections with placeholder photos and copy; status card shows hours only for now
+- [x] `/book` and `/booking` show a "coming soon" page until Slice 3
+- [ ] Lighthouse mobile run (performance and accessibility ≥ 90) *(not measured yet; run in Chrome DevTools)*
 
 **Acceptance:** rate and hours on Home come from the database; Lighthouse mobile performance and accessibility ≥ 90.
 **Manual test:** 360 px-wide phone, throttled "Slow 4G", reduced-motion on, keyboard-only navigation.
 
 ### Slice 2 — Booking core (server only)
 **Goal:** bookings that cannot collide.
-- [ ] `lib/time.js`, `lib/slots.js`, `lib/phone.js`, `lib/ref.js` with `node --test` tests
-- [ ] `Booking` model with indexes; startup check for the unique index
-- [ ] `bookingService.create`, expiry sweep, `availabilityService`
-- [ ] `GET /public/availability`, `POST /bookings`, `POST /bookings/lookup`, rate limits
-- [ ] `scripts/concurrencyCheck.js`: fire 20 identical and overlapping requests in parallel
+- [x] `lib/time.js`, `lib/slots.js`, `lib/phone.js`, `lib/ref.js` with `node --test` tests
+- [x] `Booking` model with indexes; startup check for the unique index
+- [x] `bookingService.create`, expiry sweep, `availabilityService`; rules in `bookingRules.js` (pure, unit-tested)
+- [x] `GET /public/availability`, `POST /bookings`, `POST /bookings/lookup`, rate limits
+- [x] `scripts/concurrencyCheck.js` (`npm run check:concurrency`): 20 identical and 20 overlapping requests in parallel, plus the per-mobile limit and hold expiry
 
 **Acceptance:** the concurrency script yields exactly one success and nineteen `409`s; an unpaid hold frees its slot after `holdMinutes`; every rule in 5.1 is rejected with a clear error code when broken.
 **Manual test:** with an HTTP client, book the 11 PM slot, a slot past closing, a closed date, 4 hours, a slot 30 minutes away; check stored times in Atlas are UTC (7 PM Manila = `11:00Z`).
@@ -507,3 +510,6 @@ Each slice is deployable and ends with an entry in the Progress log.
 |---|---|---|---|
 | 2026-10-12 | – | Blueprint and CLAUDE.md approved | – |
 | 2026-10-12 | 0 | Scaffolded `server/` (Express 5, Zod env, Mongoose, helmet, `/api/health`, error handler, keep-warm) and `client/` (Vite, React 19, Tailwind 4, Router, TanStack Query, health page, `netlify.toml`). 3 server tests pass; client builds; health call works through the Vite proxy. | Not done: Atlas, Render, and Netlify setup; Render host in `netlify.toml`; `TRUST_PROXY` check and cold-start timing on the deployed site. Local `.env` files hold placeholders, so the database shows as disconnected. No commit made yet. |
+| 2026-10-12 | 1 | Env values verified (Atlas connects and writes, Cloudinary credentials accepted); added the missing database name `b2b_dev` to `MONGODB_URI`. Built the design system (tokens, Archivo + JetBrains Mono, ui components), `Settings` model with blueprint defaults, `npm run seed`, `GET /api/public/config`, and the full Home page reading rate, hours, and policies from the database. 5 server tests pass; client builds; no horizontal overflow at 360, 390, and 768 px. | Not done: Lighthouse run; checks on a real phone, Slow 4G, reduced motion, and keyboard. All copy, address, city, phone, and photos are placeholders in `client/src/lib/content.js` and the settings defaults. "Open now" and free-table count come in Slice 9. Slice 0 deploy items still open. |
+| 2026-10-12 | 1+ | Added a burger menu to the navbar for phones (Rates, Hours, Location, Check a booking); closes on tap and on Escape; checked at 320 and 360 px. | – |
+| 2026-10-12 | 2 | Booking core on the server: time, slot, phone, and reference helpers; `Booking` model with the `slot_guard` unique sparse index and a start-up check; rule checks; create, lookup, availability, expiry sweep (per request and every 60 s); rate limits. 28 unit tests pass. `npm run check:concurrency` passes against Atlas: 20 identical requests gave 1 booking and 19 `SLOT_TAKEN`; overlapping requests never shared an hour; an expired hold was released and rebooked. Manual HTTP tests from the slice passed (11 PM slot, past closing, 4 hours, under an hour away, too far ahead, bad input, wrong mobile on lookup, rate limit). | Dropped `dayjs` (D13). Added D19. The closed-date rule is unit-tested but was not exercised over HTTP (no closed dates are set). Customer bookings only; walk-ins and blocks come in Slice 7. Rate limits count failed attempts too: 10 booking attempts and 30 lookups per 10 minutes per IP. The dev database in use is named `b2bdev`. |
