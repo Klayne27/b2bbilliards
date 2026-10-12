@@ -1,6 +1,6 @@
 import { Booking } from '../models/Booking.js';
 import { getSettings } from './settingsService.js';
-import { checkOnlineBookingRules } from './bookingRules.js';
+import { checkOnlineBookingRules, customerCancelCheck } from './bookingRules.js';
 import { releaseExpired } from './sweepService.js';
 import { buildSlotKeys } from '../lib/slots.js';
 import { MINUTE_MS, slotStart } from '../lib/time.js';
@@ -81,7 +81,9 @@ export async function findBookingForCustomer(ref, mobile, now = new Date()) {
 }
 
 // What the customer may see about their own booking. Listed field by field on purpose.
-export function toCustomerView(booking) {
+export function toCustomerView(booking, settings, now = new Date()) {
+  const cancel = customerCancelCheck(booking, settings, now);
+
   return {
     ref: booking.ref,
     status: booking.status,
@@ -98,5 +100,8 @@ export function toCustomerView(booking) {
     proofUploadedAt: booking.payment?.uploadedAt ?? null,
     rejectReason: booking.payment?.rejectReason ?? null,
     createdAt: booking.createdAt,
+    // Lets the page show or hide the cancel button, and say whether a refund follows.
+    canCancel: cancel.allowed,
+    cancelRefundDue: cancel.allowed && cancel.refundDue,
   };
 }

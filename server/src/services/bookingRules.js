@@ -1,5 +1,5 @@
 import { AppError } from '../lib/errors.js';
-import { addDays, manilaDateKey, MINUTE_MS, slotStart } from '../lib/time.js';
+import { addDays, HOUR_MS, manilaDateKey, MINUTE_MS, slotStart } from '../lib/time.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -35,4 +35,21 @@ export function checkOnlineBookingRules({ date, tableNo, startHour, hours }, set
       `Online bookings must start at least ${plural(settings.minLeadMinutes, 'minute')} from now. For anything sooner, walk in or call us.`,
     );
   }
+}
+
+// Whether the customer may cancel this booking themselves right now, and whether a refund would be owed.
+// - Not yet paid: always, no refund involved.
+// - Paid (waiting for review, or confirmed): only up to cancelCutoffHours before the start; refund due.
+// - Anything else (finished, already cancelled, expired...): no.
+export function customerCancelCheck(booking, settings, now = new Date()) {
+  if (booking.status === 'pending_payment') {
+    return { allowed: true, refundDue: false };
+  }
+
+  if (booking.status === 'payment_review' || booking.status === 'confirmed') {
+    const deadline = new Date(booking.startAt).getTime() - settings.cancelCutoffHours * HOUR_MS;
+    return now.getTime() <= deadline ? { allowed: true, refundDue: true } : { allowed: false, code: 'CANCEL_TOO_LATE' };
+  }
+
+  return { allowed: false, code: 'CANNOT_CANCEL' };
 }

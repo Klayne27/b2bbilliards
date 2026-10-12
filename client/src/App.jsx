@@ -1,9 +1,15 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router';
 import Home from './pages/Home.jsx';
 import Book from './pages/Book.jsx';
 import BookingStatus from './pages/BookingStatus.jsx';
 import NotFound from './pages/NotFound.jsx';
+
+// The admin pages are loaded only when someone opens /admin, so customers on mobile
+// data never download them.
+const AdminLayout = lazy(() => import('./components/layout/AdminLayout.jsx'));
+const Login = lazy(() => import('./pages/admin/Login.jsx'));
+const Placeholder = lazy(() => import('./pages/admin/Placeholder.jsx'));
 
 // A new page should open at its top, not at the scroll position of the page before it.
 // Links with a #hash are left alone; Home scrolls to the section itself.
@@ -19,12 +25,24 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/book" element={<Book />} />
-        <Route path="/booking/:ref?" element={<BookingStatus />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/book" element={<Book />} />
+          <Route path="/booking/:ref?" element={<BookingStatus />} />
+
+          <Route path="/admin/login" element={<Login />} />
+          {/* Everything inside AdminLayout is shown only after the server confirms the session. */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Placeholder title="Today" slice={6} />} />
+            <Route path="payments" element={<Placeholder title="Payments" slice={6} />} />
+            <Route path="bookings" element={<Placeholder title="Bookings" slice={7} />} />
+            <Route path="settings" element={<Placeholder title="Settings" slice={8} />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </>
   );
 }

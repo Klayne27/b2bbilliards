@@ -256,9 +256,9 @@ All under `/api`. JSON unless noted. Errors: `{ error: { code, message } }`.
 
 Security applied across the board
 - `helmet`; JSON body limit 10 kb; Zod on every body, query, and param.
-- Session cookie: `httpOnly`, `secure` in production, `sameSite: "lax"`, 7-day rolling, regenerated on login.
-- `checkOrigin` on every non-GET admin route (Origin must equal `CLIENT_ORIGIN`), as CSRF defence on top of SameSite.
-- Login returns one generic error for a wrong username or password; bcrypt cost 12.
+- Session cookie `b2b.sid`: `httpOnly`, `secure` in production, `sameSite: "lax"`, path `/api/admin` (never sent to public endpoints), 7-day rolling, regenerated on login. Sessions are stored in MongoDB and deleted on logout.
+- `checkOrigin` on every non-GET admin route, login included (Origin must equal `CLIENT_ORIGIN`), as CSRF defence on top of SameSite. So `CLIENT_ORIGIN` on Render must be the exact site URL, with no trailing slash.
+- Login returns one generic error for a wrong username or password and takes the same time for both; bcrypt cost 12. Only failed attempts count toward the limit of 5 per 15 minutes.
 - Uploads: multer memory storage, 5 MB cap, one file, MIME allow-list plus a magic-byte check, then Cloudinary with a random public ID. Proof URLs are returned only by admin endpoints.
 
 ## 7. Design system
@@ -357,9 +357,9 @@ Each slice is deployable and ends with an entry in the Progress log.
 - [x] `client/`: Vite + React + Tailwind + Router + TanStack Query; a page that shows the health response
 - [x] Vite dev proxy for `/api`; `client/netlify.toml` with the `/api/*` rewrite and the SPA fallback
 - [x] Keep-warm self-ping every 14 minutes (`KEEP_WARM_URL`)
-- [ ] Atlas cluster with separate `dev` and `prod` databases; Render service; Netlify site *(owner of the accounts: steps in README)*
-- [ ] Replace `YOUR-RENDER-SERVICE` in `client/netlify.toml` with the real Render host
-- [ ] Confirm `req.ip` is the real client IP through both proxies; tune `TRUST_PROXY` *(needs the deployed site)*
+- [x] Atlas cluster, Render service, Netlify site (set up by the developer)
+- [x] Replace `YOUR-RENDER-SERVICE` in `client/netlify.toml` with the real Render host
+- [x] Confirm `req.ip` is the real client IP through both proxies; tune `TRUST_PROXY` (confirmed on the deployed site by the developer)
 
 **Acceptance:** the Netlify URL shows "API ok" with database status, served from `/api/health` on the same origin.
 **Manual test:** open the site on a phone over mobile data; hit `/api/health` after the server has been idle 20 minutes and note the cold-start time.
@@ -397,17 +397,17 @@ Each slice is deployable and ends with an entry in the Progress log.
 
 ### Slice 4 — Payment proof and customer cancel
 **Goal:** the customer can pay and upload.
-- [ ] Cloudinary config, upload middleware (type, size, magic bytes), `uploadService`
-- [ ] `POST /bookings/:ref/proof`, `POST /bookings/:ref/cancel`
-- [ ] `PayPanel`, `ProofUpload` with preview and progress, cancel with confirm
+- [x] Cloudinary config, upload middleware (type, size, magic bytes), `uploadService`
+- [x] `POST /bookings/:ref/proof`, `POST /bookings/:ref/cancel`
+- [x] `PayPanel`, `ProofUpload` with preview and progress, cancel with confirm
 
 **Acceptance:** upload moves the booking to `payment_review` and stops the countdown; upload after expiry is refused; a PDF, a renamed `.exe`, and a 6 MB image are all refused.
 **Manual test:** a real GCash screenshot from Android and from iPhone, through the Netlify proxy on mobile data; cancel before and inside the cutoff.
 
 ### Slice 5 — Admin login and shell
 **Goal:** the owner can sign in securely.
-- [ ] `Admin` model and seed; session config; login, logout, `me`; `requireAdmin`, `checkOrigin`, login rate limit
-- [ ] Login page, `AdminLayout`, route guard
+- [x] `Admin` model and seed; session config; login, logout, `me`; `requireAdmin`, `checkOrigin`, login rate limit
+- [x] Login page, `AdminLayout`, route guard (admin pages are placeholders until Slices 6 to 8)
 
 **Acceptance:** the cookie is `HttpOnly; Secure; SameSite=Lax` on the Netlify domain and survives a refresh; the sixth bad login in 15 minutes is blocked; every `/admin/*` API returns 401 without a session.
 **Manual test:** log in on iPhone Safari and Android Chrome on the deployed site; inspect the cookie; log out and press Back.
@@ -514,3 +514,6 @@ Each slice is deployable and ends with an entry in the Progress log.
 | 2026-10-12 | 1+ | Added a burger menu to the navbar for phones (Rates, Hours, Location, Check a booking); closes on tap and on Escape; checked at 320 and 360 px. | – |
 | 2026-10-12 | 2 | Booking core on the server: time, slot, phone, and reference helpers; `Booking` model with the `slot_guard` unique sparse index and a start-up check; rule checks; create, lookup, availability, expiry sweep (per request and every 60 s); rate limits. 28 unit tests pass. `npm run check:concurrency` passes against Atlas: 20 identical requests gave 1 booking and 19 `SLOT_TAKEN`; overlapping requests never shared an hour; an expired hold was released and rebooked. Manual HTTP tests from the slice passed (11 PM slot, past closing, 4 hours, under an hour away, too far ahead, bad input, wrong mobile on lookup, rate limit). | Dropped `dayjs` (D13). Added D19. The closed-date rule is unit-tested but was not exercised over HTTP (no closed dates are set). Customer bookings only; walk-ins and blocks come in Slice 7. Rate limits count failed attempts too: 10 booking attempts and 30 lookups per 10 minutes per IP. The dev database in use is named `b2bdev`. |
 | 2026-10-12 | 3 | Book page (date strip, hour-by-table grid, tap a later hour to extend, duration chips, sticky summary bar, details form) and the booking status page (lookup by code + mobile, countdown, status timeline, remembers the last booking on the phone). Availability polls every 20 s; the status page polls while waiting. Driven end to end in a headless browser at 390 px with the clock set to New York: booking created, times still shown in Manila time, refresh keeps the booking, a slot taken by someone else mid-flow gives the "just taken" message, wrong mobile is refused, an expired hold shows up by itself. | Not done: the real two-phone race and a timed 60-second run on a real phone. The pay step is a placeholder note until Slice 4. Pages now open scrolled to the top. `Sheet` moves to Slice 6 (first used in admin). |
+| 2026-10-12 | 0 | `TRUST_PROXY` confirmed on the deployed site by the developer; Render host is in `netlify.toml`. | Slice 0 complete except the cold-start timing note. |
+| 2026-10-12 | 4 | Payment proof and customer cancel. Server: Cloudinary upload (signed, random IDs, folder `b2b/proofs`), 5 MB limit, real file-type check from the first bytes, `POST /bookings/:ref/proof` (moves the booking to `payment_review` only; nothing auto-confirms), `POST /bookings/:ref/cancel` with the 3-hour cutoff and refund flag. Client: pay panel (amount, GCash number, copy buttons, QR when set), screenshot upload with preview and progress bar, two-step cancel, refund note. 34 unit tests pass. Tested against the running server with real Cloudinary uploads: PDF, renamed `.exe`, 6 MB image, missing file, wrong mobile, repeat upload, and upload after expiry were all refused; a valid PNG was accepted; cancel worked before the cutoff and for unpaid bookings and was refused inside the cutoff. The same flow was driven through the UI at 390 px. | Not done: a real GCash screenshot from Android and iPhone through the Netlify proxy on mobile data. No QR image shows yet because `gcashQrUrl` is empty until the Settings page (Slice 8); the GCash number and name are placeholders. Cloudinary env vars are now required at start-up, including on Render. `canCancel` is computed by the server and sent with each booking. |
+| 2026-10-12 | 5 | Admin login and shell. Server: owner account (bcrypt hash, created or reset by `npm run seed`), MongoDB-backed sessions, `POST /admin/login`, `POST /admin/logout`, `GET /admin/me`, `requireAdmin`, `checkOrigin`, `no-store` on admin responses, login rate limit. Client: login page, admin frame (bottom tabs on phones, sidebar on desktop), route guard, footer link; admin code is loaded only on `/admin`. 39 unit tests pass. Verified against the running server: cookie is `HttpOnly; SameSite=Lax; Path=/api/admin`, plus `Secure` in production mode; page scripts cannot read it; a new session ID is issued at login and the old one stops working; logout deletes the session; the sixth bad login in 15 minutes returns 429; requests from another origin get 403. Driven in a headless browser: guard redirect, wrong password, return to the page asked for, refresh keeps the session, logout, Back after logout. | Fixed during testing: Back after logout could restore a frozen admin page from the browser's back/forward cache; the frame now re-checks the session when that happens. Not done: login on real iPhone Safari and Android Chrome on the deployed site. Render needs `SESSION_SECRET`, and `npm run seed` must be run once against the production database with `ADMIN_USERNAME` and `ADMIN_PASSWORD` set. While rate-limited, even the right password is refused until the 15 minutes pass (or the server restarts). |

@@ -49,7 +49,10 @@ export default function Footer({ config }) {
         <div className="container-page flex flex-col gap-2 py-6 text-sm text-muted md:flex-row md:justify-between">
           <p>We only use your name and mobile number to manage your booking.</p>
           <p>
-            © {new Date().getFullYear()} {content.hallName}
+            © {new Date().getFullYear()} {content.hallName} ·{' '}
+            <Link to="/admin" className="inline-flex min-h-11 items-center hover:text-text">
+              Admin
+            </Link>
           </p>
         </div>
       </div>

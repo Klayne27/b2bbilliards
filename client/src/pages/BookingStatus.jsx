@@ -64,7 +64,7 @@ export default function BookingStatus() {
 
         {!showForm && booking && (
           <>
-            <BookingView booking={booking} onHoldExpired={refetch} />
+            <BookingView booking={booking} creds={creds} onHoldExpired={refetch} />
             <button type="button" onClick={lookUpAnother} className="label min-h-11 text-muted hover:text-text">
               Look up a different booking
             </button>

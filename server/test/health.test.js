@@ -5,6 +5,10 @@ import assert from 'node:assert/strict';
 process.env.NODE_ENV = 'test';
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/b2b_test';
 process.env.CLIENT_ORIGIN = 'http://localhost:5173';
+process.env.SESSION_SECRET = 'test-secret-that-is-at-least-32-characters';
+process.env.CLOUDINARY_CLOUD_NAME = 'test';
+process.env.CLOUDINARY_API_KEY = 'test';
+process.env.CLOUDINARY_API_SECRET = 'test';
 
 const { createApp } = await import('../src/app.js');
 

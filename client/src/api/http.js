@@ -27,3 +27,32 @@ export async function http(path, { method = 'GET', body } = {}) {
 
   return data;
 }
+
+// Multipart upload with progress. fetch() cannot report upload progress, so this one
+// call uses XMLHttpRequest. Errors have the same shape as http() above.
+export function upload(path, formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/api${path}`);
+    xhr.responseType = 'json';
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total);
+    };
+
+    xhr.onload = () => {
+      const data = xhr.response;
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
+      reject(
+        new ApiError(
+          xhr.status,
+          data?.error?.code ?? 'UNKNOWN',
+          data?.error?.message ?? 'Something went wrong. Please try again.',
+        ),
+      );
+    };
+
+    xhr.onerror = () => reject(new ApiError(0, 'NETWORK', 'Upload failed. Check your connection and try again.'));
+    xhr.send(formData);
+  });
+}

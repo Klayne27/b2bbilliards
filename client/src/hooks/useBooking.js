@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createBooking, lookupBooking } from '../api/bookings.js';
+import { cancelBooking, createBooking, lookupBooking, uploadProof } from '../api/bookings.js';
 import { isWaiting } from '../lib/bookingStatus.js';
 
 const bookingKey = (ref, mobile) => ['booking', ref, mobile];
@@ -27,6 +28,32 @@ export function useCreateBooking() {
     },
     onSettled: () => {
       // Success or not, the grid has probably changed.
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+    },
+  });
+}
+
+// Sends the payment screenshot. `progress` runs from 0 to 1 while the file uploads.
+export function useUploadProof(creds) {
+  const queryClient = useQueryClient();
+  const [progress, setProgress] = useState(0);
+
+  const mutation = useMutation({
+    mutationFn: ({ file, gcashRefNo }) => uploadProof({ ...creds, file, gcashRefNo }, setProgress),
+    onSuccess: (booking) => queryClient.setQueryData(bookingKey(creds.ref, creds.mobile), booking),
+    onError: () => setProgress(0),
+  });
+
+  return { ...mutation, progress };
+}
+
+export function useCancelBooking(creds) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => cancelBooking(creds),
+    onSuccess: (booking) => {
+      queryClient.setQueryData(bookingKey(creds.ref, creds.mobile), booking);
       queryClient.invalidateQueries({ queryKey: ['availability'] });
     },
   });

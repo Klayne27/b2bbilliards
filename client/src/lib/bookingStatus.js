@@ -28,7 +28,7 @@ export const STATUS_INFO = {
     label: 'Expired',
     tone: 'danger',
     title: 'This hold ran out',
-    text: 'We did not receive payment in time, so the table was released. You can book again.',
+    text: 'We did not receive payment proof in time, so the table was released. If you already paid, call us. Otherwise you can book again.',
   },
   rejected: {
     label: 'Payment not accepted',

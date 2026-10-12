@@ -1,0 +1,103 @@
+import { useEffect } from 'react';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import Alert from '../ui/Alert.jsx';
+import Skeleton from '../ui/Skeleton.jsx';
+import { useAdminMe, useLogout } from '../../hooks/useAdminAuth.js';
+import { content } from '../../lib/content.js';
+
+const tabs = [
+  { to: '/admin', label: 'Today', end: true },
+  { to: '/admin/payments', label: 'Payments' },
+  { to: '/admin/bookings', label: 'Bookings' },
+  { to: '/admin/settings', label: 'Settings' },
+];
+
+const tabClass = ({ isActive }) =>
+  `label flex min-h-14 flex-1 items-center justify-center border-t-2 md:min-h-11 md:flex-none md:justify-start md:rounded-lg md:border-t-0 md:px-4 ${
+    isActive ? 'border-accent text-accent md:bg-surface-2' : 'border-transparent text-muted hover:text-text'
+  }`;
+
+// Wraps every admin page: checks the session first, then shows the page inside the admin frame.
+// This guard is for convenience only. The real protection is on the server, where every
+// /api/admin route refuses requests without a valid session.
+export default function AdminLayout() {
+  const { data: admin, isPending, isError, error } = useAdminMe();
+  const logout = useLogout();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  // Pressing Back can bring a page back exactly as it was left, frozen in the browser's
+  // back/forward cache, without running any code. After a logout that would put an admin
+  // screen back on display. When that happens, forget everything and ask the server again.
+  useEffect(() => {
+    const onPageShow = (event) => {
+      if (event.persisted) queryClient.resetQueries({ queryKey: ['admin'] });
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, [queryClient]);
+
+  if (isPending) {
+    return (
+      <div className="container-page py-10">
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (isError && error.status === 401) {
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+  }
+
+  if (isError) {
+    return (
+      <div className="container-page py-10">
+        <Alert>We could not reach the server. Check your connection and refresh the page.</Alert>
+      </div>
+    );
+  }
+
+  const handleLogout = () => logout.mutate(undefined, { onSettled: () => navigate('/admin/login', { replace: true }) });
+
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[14rem_1fr]">
+      {/* Bottom tab bar on phones, sidebar from tablet up. */}
+      <nav
+        aria-label="Admin"
+        className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] md:static md:flex-col md:gap-1 md:border-r md:border-t-0 md:p-4"
+      >
+        <Link to="/" className="hidden px-4 pb-6 pt-2 text-lg font-black uppercase tracking-tight md:block">
+          {content.hallName}
+          <span className="text-accent">.</span>
+        </Link>
+        {tabs.map((tab) => (
+          <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="min-w-0 pb-24 md:pb-0">
+        <header className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 md:px-8">
+          <p className="label text-muted">
+            Admin · <span className="text-text">{admin.username}</span>
+          </p>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={logout.isPending}
+            className="label min-h-11 text-muted hover:text-text"
+          >
+            {logout.isPending ? 'Logging out…' : 'Log out'}
+          </button>
+        </header>
+
+        <main className="px-5 py-8 md:px-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

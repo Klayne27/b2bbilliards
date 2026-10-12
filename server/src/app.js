@@ -4,6 +4,7 @@ import { env } from './config/env.js';
 import healthRoutes from './routes/health.js';
 import publicRoutes from './routes/public.js';
 import bookingRoutes from './routes/bookings.js';
+import { createAdminRouter } from './routes/admin.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -19,6 +20,7 @@ export function createApp() {
   app.use('/api', healthRoutes);
   app.use('/api/public', publicRoutes);
   app.use('/api/bookings', bookingRoutes);
+  app.use('/api/admin', createAdminRouter());
 
   app.use(notFound);
   app.use(errorHandler);

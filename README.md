@@ -39,6 +39,9 @@ Tests: `npm test` in `server/`.
    - `CLIENT_ORIGIN` — the Netlify site URL
    - `TRUST_PROXY=1` (tune as below)
    - `KEEP_WARM_URL` — the service's own `https://….onrender.com` URL
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — required; the server will not start without them
+   - `SESSION_SECRET` — required; at least 32 random characters
+   - `ADMIN_USERNAME`, `ADMIN_PASSWORD` — used only by the seed script (password: 12 characters or more)
 3. **Netlify** — New site from this repo. Base directory `client` (build command and publish folder come from `client/netlify.toml`). Before deploying, replace `YOUR-RENDER-SERVICE` in `client/netlify.toml` with the real Render host.
 4. Open the Netlify URL. The home page should show the rate and hours. `<site>/api/health` should report `"db":"connected"`.
 
@@ -49,3 +52,12 @@ Tests: `npm test` in `server/`.
 ### Keep-warm
 
 Render's free tier sleeps after 15 idle minutes. While `KEEP_WARM_URL` is set, the server pings itself every 14 minutes to stay awake. After moving to a paid instance, delete `KEEP_WARM_URL`.
+
+## Owner account
+
+The admin panel is at `/admin`. There is one owner account and no sign-up page.
+
+- **Create it, or reset a forgotten password:** set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the environment, then run `npm run seed` in `server/` (on Render: open the service's Shell tab and run `npm run seed`).
+- **Log everyone out:** change `SESSION_SECRET` and redeploy, or delete the `sessions` collection in Atlas.
+- **Locked out by the rate limit:** five wrong passwords block that IP for 15 minutes. Wait, or restart the server.
+- `CLIENT_ORIGIN` must match the site URL exactly (no trailing slash), or login is refused with `BAD_ORIGIN`.
