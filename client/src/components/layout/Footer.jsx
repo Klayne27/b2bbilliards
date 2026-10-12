@@ -1,11 +1,21 @@
 import { Link } from 'react-router';
+import { Phone } from 'lucide-react';
 import { content } from '../../lib/content.js';
 import { formatHourRange } from '../../lib/time.js';
 import { formatMobile } from '../../lib/phone.js';
 
+const footerLinks = [
+  { to: '/book', label: 'Book a table' },
+  { to: '/booking', label: 'Check a booking' },
+  { to: '/rates', label: 'Rates' },
+  { to: '/location', label: 'Location' },
+  { to: '/gallery', label: 'Gallery' },
+  { to: '/reviews', label: 'Reviews' },
+];
+
 export default function Footer({ config }) {
   return (
-    <footer className="border-t border-line">
+    <footer className="border-t border-line bg-accent">
       <div className="container-page grid gap-10 py-12 md:grid-cols-3">
         <div>
           <p className="text-2xl font-black uppercase tracking-tight">
@@ -21,7 +31,8 @@ export default function Footer({ config }) {
             <p className="mt-3">
               Open daily, {formatHourRange(config.openHour, config.closeHour)}
               <br />
-              <a href={`tel:${config.contactMobile}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+              <a href={`tel:${config.contactMobile}`} className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4">
+                <Phone className="h-4 w-4 text-muted" />
                 {formatMobile(config.contactMobile)}
               </a>
             </p>
@@ -29,18 +40,15 @@ export default function Footer({ config }) {
         </div>
 
         <div>
-          <p className="label text-muted">Booking</p>
-          <ul className="mt-1">
-            <li>
-              <Link to="/book" className="inline-flex min-h-11 items-center underline underline-offset-4">
-                Book a table
-              </Link>
-            </li>
-            <li>
-              <Link to="/booking" className="inline-flex min-h-11 items-center underline underline-offset-4">
-                Check a booking
-              </Link>
-            </li>
+          <p className="label text-muted">Explore</p>
+          <ul className="mt-1 grid grid-cols-2">
+            {footerLinks.map((link) => (
+              <li key={link.to}>
+                <Link to={link.to} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
       </div>

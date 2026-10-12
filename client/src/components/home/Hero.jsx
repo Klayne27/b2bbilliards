@@ -1,3 +1,4 @@
+import { CalendarCheck, Search } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import { content } from '../../lib/content.js';
 
@@ -25,8 +26,12 @@ export default function Hero() {
         <p className="mt-6 max-w-xl text-lg text-muted md:text-xl">{content.heroText}</p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button to="/book">Book a table</Button>
+          <Button to="/book">
+            <CalendarCheck className="h-5 w-5" />
+            Book a table
+          </Button>
           <Button to="/booking" variant="ghost">
+            <Search className="h-5 w-5" />
             Check a booking
           </Button>
         </div>

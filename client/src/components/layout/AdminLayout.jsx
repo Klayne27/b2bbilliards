@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { CalendarDays, List, Settings, Wallet } from 'lucide-react';
 import Alert from '../ui/Alert.jsx';
 import Skeleton from '../ui/Skeleton.jsx';
 import { useAdminMe, useLogout } from '../../hooks/useAdminAuth.js';
@@ -8,14 +9,14 @@ import { useAdminSummary } from '../../hooks/useAdminQueries.js';
 import { content } from '../../lib/content.js';
 
 const tabs = [
-  { to: '/admin', label: 'Today', end: true },
-  { to: '/admin/payments', label: 'Payments', countKey: 'awaitingReview' },
-  { to: '/admin/bookings', label: 'Bookings' },
-  { to: '/admin/settings', label: 'Settings' },
+  { to: '/admin', label: 'Today', icon: CalendarDays, end: true },
+  { to: '/admin/payments', label: 'Payments', icon: Wallet, countKey: 'awaitingReview' },
+  { to: '/admin/bookings', label: 'Bookings', icon: List },
+  { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 const tabClass = ({ isActive }) =>
-  `label flex min-h-14 flex-1 items-center justify-center border-t-2 md:min-h-11 md:flex-none md:justify-start md:rounded-lg md:border-t-0 md:px-4 ${
+  `label flex min-h-14 flex-1 items-center justify-center gap-2 border-t-2 md:min-h-11 md:flex-none md:justify-start md:rounded-lg md:border-t-0 md:px-4 ${
     isActive ? 'border-accent text-accent md:bg-surface-2' : 'border-transparent text-muted hover:text-text'
   }`;
 
@@ -85,9 +86,11 @@ export default function AdminLayout() {
         </Link>
         {tabs.map((tab) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>
+            {/* On phones four labels already fill the bar, so the icons show from tablet up. */}
+            <tab.icon className="hidden h-4 w-4 md:block" />
             {tab.label}
             {summary?.[tab.countKey] > 0 && (
-              <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-accent-ink">
+              <span className="rounded-full bg-accent px-2 py-0.5 text-accent-ink">
                 {summary[tab.countKey]}
                 <span className="sr-only"> waiting</span>
               </span>

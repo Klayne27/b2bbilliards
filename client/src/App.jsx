@@ -3,6 +3,11 @@ import { Routes, Route, useLocation } from 'react-router';
 import Home from './pages/Home.jsx';
 import Book from './pages/Book.jsx';
 import BookingStatus from './pages/BookingStatus.jsx';
+import Rates from './pages/Rates.jsx';
+import Location from './pages/Location.jsx';
+import Gallery from './pages/Gallery.jsx';
+import Events from './pages/Events.jsx';
+import Reviews from './pages/Reviews.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 // The admin pages are loaded only when someone opens /admin, so customers on mobile
@@ -15,12 +20,11 @@ const Bookings = lazy(() => import('./pages/admin/Bookings.jsx'));
 const Settings = lazy(() => import('./pages/admin/Settings.jsx'));
 
 // A new page should open at its top, not at the scroll position of the page before it.
-// Links with a #hash are left alone; Home scrolls to the section itself.
 function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
   useEffect(() => {
-    if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, hash]);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
   return null;
 }
 
@@ -33,6 +37,11 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/book" element={<Book />} />
           <Route path="/booking/:ref?" element={<BookingStatus />} />
+          <Route path="/rates" element={<Rates />} />
+          <Route path="/location" element={<Location />} />
+          <Route path="/gallery" element={<Gallery />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/reviews" element={<Reviews />} />
 
           <Route path="/admin/login" element={<Login />} />
           {/* Everything inside AdminLayout is shown only after the server confirms the session. */}

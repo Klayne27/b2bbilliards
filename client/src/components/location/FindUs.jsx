@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MapPin, Phone } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import { content } from '../../lib/content.js';
 import { formatMobile } from '../../lib/phone.js';
@@ -27,10 +28,10 @@ function MapEmbed() {
   );
 }
 
-export default function Location({ config }) {
+export default function FindUs({ config }) {
   return (
     <div>
-      <h3 className="label text-muted">Find us</h3>
+      <h2 className="label text-muted">Find us</h2>
       <address className="mt-3 text-lg not-italic">
         {content.address.map((line) => (
           <span key={line} className="block">
@@ -41,10 +42,12 @@ export default function Location({ config }) {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Button href={content.mapsUrl} target="_blank" rel="noreferrer">
+          <MapPin className="h-5 w-5" />
           Open in Google Maps
         </Button>
         {config?.contactMobile && (
           <Button href={`tel:${config.contactMobile}`} variant="ghost">
+            <Phone className="h-5 w-5" />
             Call {formatMobile(config.contactMobile)}
           </Button>
         )}

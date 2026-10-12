@@ -30,18 +30,26 @@ export const content = {
 
   // PLACEHOLDER (optional). Wide photo behind the hero headline. Leave as '' for the plain glow.
   // Put the file in client/public/photos/ and write its path like this: '/photos/hero.jpg'
-  heroImage: '',
+  heroImage: '/photos/b2bgal2.jpg',
 
-  // PLACEHOLDER. Six gallery photos. While `src` is '' a labelled grey tile is shown instead.
+  // PLACEHOLDER. Photos for the Gallery page (any number). While `src` is '' a labelled grey tile is shown instead.
   // Put the files in client/public/photos/ and set src to e.g. '/photos/tables.jpg'.
   // `alt` describes the photo for people who cannot see it; keep it short and factual.
   gallery: [
-    { src: '', alt: 'The three tables under the lamps' },
+    { src: '/photos/b2bgal1.jpg', alt: 'The three tables under the lamps' },
     { src: '', alt: 'A break shot' },
     { src: '', alt: 'The cue rack' },
     { src: '', alt: 'Friends at a table' },
     { src: '', alt: 'The entrance' },
     { src: '', alt: 'Close-up of the rack' },
+  ],
+
+  // PLACEHOLDER. Where customers read and leave reviews; shown on the Reviews page.
+  // Google: open the hall in Google Maps -> Share -> Copy link. Facebook: the address of the page.
+  // Remove an entry if the hall is not on that site.
+  reviewSites: [
+    { name: 'Google', text: 'Ratings and photos on our Google Maps listing.', url: 'https://www.google.com/maps' },
+    { name: 'Facebook', text: 'Recommendations on our Facebook page.', url: 'https://www.facebook.com' },
   ],
 
   steps: [

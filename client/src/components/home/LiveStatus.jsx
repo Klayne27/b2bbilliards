@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ArrowRight } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import Badge from '../ui/Badge.jsx';
 import Skeleton from '../ui/Skeleton.jsx';
@@ -47,8 +48,8 @@ export default function LiveStatus({ config }) {
             )}
           </p>
           {status && !status.isOpen && <p className="mt-1 text-muted">{opensLabel(status.opensAt)}</p>}
-          <Link to="/book" className="label mt-2 flex min-h-11 items-center text-accent hover:underline">
-            Book a table →
+          <Link to="/book" className="label mt-2 flex min-h-11 items-center gap-2 text-accent hover:underline">
+            Book a table <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 

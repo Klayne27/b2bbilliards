@@ -66,14 +66,16 @@ client/
 │  ├─ api/                 http.js (fetch wrapper), public.js, bookings.js, admin.js
 │  ├─ components/
 │  │  ├─ ui/               Button, Badge, Card, Field, Sheet, Alert, Skeleton
-│  │  ├─ layout/           Navbar, Footer, AdminLayout
-│  │  ├─ home/             Hero, LiveStatus, Marquee, StatStrip, Rates, Steps, Gallery, Hours, Location
+│  │  ├─ layout/           Navbar, NavDropdown, MobileMenu, navLinks.js, PageShell, Footer, AdminLayout
+│  │  ├─ home/             Hero, LiveStatus, Marquee, Steps, StatStrip
+│  │  ├─ rates/            Faq
+│  │  ├─ location/         FindUs, Hours, KnowBefore
 │  │  ├─ booking/          DateStrip, SlotGrid, DurationPicker, SummaryBar, DetailsForm,
 │  │  │                    PayPanel, ProofUpload, Countdown, StatusTimeline
 │  │  └─ admin/            Timeline, BookingSheet, PaymentCard, WalkinForm, Filters
 │  ├─ hooks/               useConfig, useStatus, useAvailability, useBooking, useAdminQueries
 │  ├─ lib/                 time.js, money.js, phone.js, queryClient.js, content.js (static copy/photos)
-│  ├─ pages/               Home, Book, BookingStatus, NotFound
+│  ├─ pages/               Home, Book, BookingStatus, Rates, Location, Gallery, Events, Reviews, NotFound
 │  │  └─ admin/            Login, Today, Payments, Bookings, Settings
 │  ├─ App.jsx  main.jsx  index.css (Tailwind + design tokens)
 ├─ index.html  vite.config.js  netlify.toml  package.json  .env.example
@@ -98,7 +100,7 @@ server/
 
 **Dependencies (the approved list; anything else needs asking)**
 - server: `express`, `mongoose`, `zod`, `express-session`, `connect-mongo`, `bcryptjs`, `express-rate-limit`, `helmet`, `multer`, `cloudinary`
-- client: `react`, `react-dom`, `react-router`, `@tanstack/react-query`, `tailwindcss`, `@tailwindcss/vite`, `@fontsource-variable/archivo`, `@fontsource/jetbrains-mono`
+- client: `react`, `react-dom`, `react-router`, `@tanstack/react-query`, `tailwindcss`, `@tailwindcss/vite`, `@fontsource-variable/archivo`, `@fontsource/jetbrains-mono`, `lucide-react` (icons; import each icon by name so only the ones used are shipped)
 - client build tooling (dev dependencies): `vite`, `@vitejs/plugin-react`
 - Latest stable versions at scaffold time, on the current Node LTS (pinned via `engines`).
 - Packages are installed in the slice that first uses them, not all up front.
@@ -303,26 +305,35 @@ Taken slots are `surface-2` with muted text and a strike pattern, not red, so th
 - Section padding 64 px mobile, 112 px desktop. Sections are separated by a 1 px `line` rule.
 - Radius: 8 px controls, 16 px cards, full for pills. Borders 1 px `line`; no drop shadows.
 - Tap targets at least 44 px; slot cells 48 px tall.
-- Motion: marquee and a pulsing live dot only, both disabled under `prefers-reduced-motion`.
+- Motion: marquee, a pulsing live dot, and small hover/open transitions (the Book bar's arrow, menu chevrons, the FAQ plus sign), all disabled under `prefers-reduced-motion`.
+- Icons: `lucide-react`, used sparingly where they help someone find or understand something (menus, buttons that leave the site or dial, FAQ rows, empty states). Decorative only: every icon sits next to a text label.
 - Visible focus ring (2 px accent) on everything interactive.
 
 ### Components
 
-`Button` (primary, ghost, danger), `Badge`, `Card`, `Field`, `Alert`, `Skeleton`, `Sheet` (bottom sheet on mobile, dialog on desktop), `SectionHeading` (mono label + headline with accent full stop), `Navbar`, `Footer`, `LiveStatus`, `Marquee`, `StatStrip`, `Steps`, `Gallery`, `DateStrip`, `SlotGrid`, `DurationPicker`, `SummaryBar`, `Countdown`, `ProofUpload`, `StatusTimeline`, `Timeline` (admin), `BookingSheet`, `PaymentCard`.
+`Button` (primary, ghost, danger), `Badge`, `Card`, `Field`, `Alert`, `Skeleton`, `Sheet` (bottom sheet on mobile, dialog on desktop), `SectionHeading` (mono label + headline with accent full stop), `PageHeader`, `BookBand` (full-width accent bar linking to `/book`), `PageShell`, `Navbar`, `Footer`, `LiveStatus`, `Marquee`, `StatStrip`, `Steps`, `Faq`, `DateStrip`, `SlotGrid`, `DurationPicker`, `SummaryBar`, `Countdown`, `ProofUpload`, `StatusTimeline`, `Timeline` (admin), `BookingSheet`, `PaymentCard`.
 
 ### Pages
 
 **Home**
-1. *Navbar* — bordered bar: wordmark left, `Book` button right; `Rates`, `Hours`, `Location` anchors on desktop only.
+1. *Navbar* (all public pages) — bordered bar: wordmark left; `Play` dropdown (Book a table, Rates), `Community` dropdown (Gallery, Events, Reviews), and `Location` link. On phones these sit in the burger menu, with Check a booking. A `Book` button sits on the right on every page except Home.
 2. *Hero* — full-height, one dimmed photo under a dark gradient. Mono label "BILLIARDS · [CITY]", headline "RACK 'EM UP." with accent full stop, one-line description, primary `Book a table`, secondary `Check a booking`.
 3. *LiveStatus card* — overlaps the hero's bottom edge: today's hours with an `OPEN NOW` / `CLOSED` badge, and "2 / 3 tables free" with a live dot. Data from `/public/status`.
 4. *Marquee* — one mono line, e.g. "₱100 / HOUR PER TABLE · OPEN DAILY 10AM–12MN · BOOK ONLINE, PAY BY GCASH".
-5. *StatStrip* — four numbers: 3 tables, ₱100 per hour, 14 hours daily, 60 seconds to book. 2×2 on mobile.
-6. *Rates* — one large price card: ₱100 per table per hour, "per table, not per player", plus the cancellation and no-show rules in plain words.
-7. *How it works* — numbered 01–04: pick a time, enter your details, pay by GCash, show your code.
-8. *Gallery* — six photos; scroll-snap row on mobile, 3×2 grid on desktop; Cloudinary `f_auto,q_auto`, lazy-loaded.
-9. *Hours + Location + Contact* — hours table, address, tap-to-call, "Open in Google Maps" link. The map iframe loads only when tapped, to save mobile data.
-10. *Footer* — wordmark, hours, contact, short privacy note, small `Admin` link.
+5. *How it works* — numbered 01–04: pick a time, enter your details, pay by GCash, show your code.
+6. *StatStrip* — four numbers: 3 tables, ₱100 per hour, 14 hours daily, 60 seconds to book. 2×2 on mobile.
+7. *BookBand* — a full-width accent bar reading "Book a table" with an arrow that slides on hover; the last thing before the footer.
+8. *Footer* (all public pages) — wordmark, hours, contact, page links, short privacy note, small `Admin` link.
+
+**Rates** (`/rates`) — page header; one large price card (₱100 per table per hour, "per table, not per player"); a "Questions" accordion, each row with an icon, answering pricing, payment, hold time, how far ahead, cancellation, and lateness from Settings; BookBand.
+
+**Location** (`/location`) — page header; address, "Open in Google Maps", tap-to-call, and the map iframe (loads only when tapped, to save mobile data) beside the hours table; four "Know before you go" cards built from Settings; BookBand.
+
+**Gallery** (`/gallery`) — page header; static photos from `content.js` in a 1 / 2 / 3-column grid, lazy-loaded; BookBand.
+
+**Events** (`/events`) — page header and a "No events yet" card. Empty on purpose until events are built (Later phases).
+
+**Reviews** (`/reviews`) — page header; one card per review site in `content.js` (Google, Facebook) linking out; "Why people come back" tiles from Settings; a call-us block for private feedback; BookBand. The site shows no reviews of its own.
 
 **Book** (`/book`, one page, sections reveal in order)
 1. *DateStrip* — horizontal scroller of the next 14 days; closed dates disabled.
@@ -457,7 +468,8 @@ Each slice is deployable and ends with an entry in the Progress log.
 4. **Socket.IO** — live availability and admin updates in place of polling.
 5. **PWA and web push** — installable admin panel with push alerts.
 6. **Promos** — happy-hour rates, promo codes, per-day hours.
-7. **Nice-to-haves** — reschedule, half-hour slots, admin-managed gallery, signed proof URLs with auto-deletion, reports and CSV export.
+7. **Events** — real content for the Events page (it is an empty placeholder today).
+8. **Nice-to-haves** — reschedule, half-hour slots, admin-managed gallery, signed proof URLs with auto-deletion, reports and CSV export.
 
 ## 10. Environment variables
 
@@ -524,3 +536,4 @@ Each slice is deployable and ends with an entry in the Progress log.
 | 2026-10-12 | 7 | Walk-ins, blocks, and day-of actions. Server: `POST /admin/bookings` (walk-in or block, through the same insert and unique index as customer bookings), cancel with a refund flag, no-show after the grace period, complete (cuts an early finish back to the hour in progress and releases the rest), mark refund sent. Client: tap an empty cell on the Today grid to add a walk-in or block (hours stepper, "until closing"), action buttons in the booking sheet chosen by state, searchable and filterable Bookings list with paging, "Mark sent" on the refunds list. 48 unit tests pass. Driven in a headless browser against the real API: a walk-in removed its slots from the public grid at once; an overlapping walk-in and a customer booking on the same slot were both refused by the index; a whole-day block took the table off the grid and cancelling it freed it; no-show was refused before the start and inside the 15-minute grace, then released the table; finishing 70 minutes into a 3-hour walk-in kept 2 hours and freed the third; cancel with refund then mark-sent worked and repeats were refused. | Past-start cases were tested by moving a booking's start time back in the database. Not done: the same actions by the owner on his phone. A walk-in's amount is recorded at the full booked hours even if it ends early; the site does not track cash taken at the hall. Bookings search matches name, mobile, and code, not block notes. Today's past hours cannot take new entries. |
 | 2026-10-12 | 8 | Settings. Server: `GET` and `PUT /admin/settings` with range checks and readable messages, a guard that refuses changes which would strand upcoming bookings, and `POST /admin/settings/qr` (stored in `b2b/qr`, old image deleted). Client: Settings page with groups for hall, tables/rate/hours, booking rules, GCash details and QR upload, and closed dates; saved values reach every page at once. 54 unit tests pass. Driven in a headless browser against the real API: a rate change to ₱150 applied to a new booking while an existing one kept ₱100; a closed date was disabled in the date strip and refused by the API; a 1-minute hold expired and freed its slot; a PDF was refused as a QR and a PNG appeared on the customer's pay step; out-of-range values were stopped by the browser and by the server; removing a table or closing earlier was refused while a booking depended on it; saving without a session returned 401. | The test snapshotted the dev settings first and restored them afterwards, and deleted its own QR image and bookings. Not done: the owner changing settings on his phone and uploading his real QR. Adding a closed date does not cancel bookings already made for it. Fixed along the way: "1 minutes" wording now that these numbers can change. Still placeholders: GCash name and number, contact number, city, address, photos. |
 | 2026-10-12 | 9 | Live status, polish, and launch preparation. Server: `GET /public/status` (open or closed, closing or next opening time skipping closed dates, tables free in the current hour); `/api/health` no longer returns the caller's IP. Client: status card with Open now / Closed and a live free-table count refreshed every minute; page titles; favicon; link-preview tags and image; `robots.txt` keeping `/admin` and `/booking` out of search; error boundary; skip-to-content link; clear messages instead of endless skeletons when the API is unreachable. README: "Before launch" guide for every placeholder, launch checklist, backups. 59 unit tests pass. Verified in a headless browser: the count went 3 → 2 with a walk-in in the current hour and back to 3 when it was cancelled; first load of Home is 182 kB compressed; Lighthouse mobile on the production build scored Home 95 / 100 / 100 / 100 and Book 93 / 100 / 100 / 100 (performance / accessibility / best practices / SEO). | Lighthouse was run on a local production build, not the deployed site. One accessibility audit failed on the date buttons and was fixed afterwards, without a re-run. The Closed state was not seen live (the hall was open during testing); its logic is unit-tested. MVP code is complete. Open items are all the developer's or owner's: real content and QR, paid Render instance, real-phone tests, backups. The Slice 9 changes are uncommitted. |
+| 2026-10-12 | post-MVP | Site structure and icons. Added `lucide-react` (approved by the developer). New navbar: `Play` (Book a table, Rates) and `Community` (Gallery, Events, Reviews) dropdowns plus `Location`; grouped burger menu on phones; menus close on Escape, on an outside tap, and on navigation. Rates, Location, Gallery, Events (empty), and Reviews are now their own pages; Home keeps the hero, status card, ticker, steps, and stats, and ends in a full-width "Book a table" bar in place of the navbar's Book button. Rates has an icon accordion built from Settings. Icons added in the navbar, hero and contact buttons, footer phone link, admin sidebar, and empty states. Client builds; all six public pages were screenshotted at 1280 px and 500 px against the running API. | Client only; no server, booking, payment, or auth code changed. Not done: clicking through the dropdowns and the burger menu in a real browser, and a check on a real phone (the screenshot tool could not go narrower than 500 px). Review links in `content.js` are placeholders. The old `/#rates`, `/#hours`, and `/#location` anchors are gone. Lighthouse was not re-run; the main script is now 112 kB compressed. |

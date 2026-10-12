@@ -82,7 +82,8 @@ Each line to change is marked `PLACEHOLDER` and has a comment above it saying wh
 | `mapsUrl` | Google Maps → find the hall → Share → Copy link |
 | `mapEmbedUrl` | Optional. Google Maps → Share → Embed a map → copy only the address inside `src="..."`. Leave `''` for no map. |
 | `heroImage` | Optional. A wide photo behind the headline, e.g. `'/photos/hero.jpg'` |
-| `gallery` | Six photos: set each `src`, e.g. `'/photos/tables.jpg'`, and describe it in `alt` |
+| `gallery` | Photos for the Gallery page: set each `src`, e.g. `'/photos/tables.jpg'`, and describe it in `alt` |
+| `reviewSites` | The links behind the Reviews page: the hall's Google Maps listing and Facebook page. Remove an entry the hall does not have. |
 | `heroHeadline`, `heroText`, `steps` | Reword if you like |
 
 **Photos:** put the files in `client/public/photos/` (there is a `README.txt` in that folder with sizes). A file saved there as `tables.jpg` is written in `content.js` as `'/photos/tables.jpg'`. Keep each under about 300 KB so the page stays fast on mobile data.

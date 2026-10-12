@@ -9,7 +9,7 @@ export default function Hours({ config }) {
 
   return (
     <div>
-      <h3 className="label text-muted">Hours</h3>
+      <h2 className="label text-muted">Hours</h2>
       <dl className="mt-3 divide-y divide-line border-y border-line">
         <div className="flex justify-between gap-4 py-3">
           <dt>Monday to Sunday</dt>
