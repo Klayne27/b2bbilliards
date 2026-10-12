@@ -1,0 +1,76 @@
+import Badge from '../ui/Badge.jsx';
+import Card from '../ui/Card.jsx';
+import Button from '../ui/Button.jsx';
+import Countdown from './Countdown.jsx';
+import StatusTimeline from './StatusTimeline.jsx';
+import { STATUS_INFO, canBookAgain } from '../../lib/bookingStatus.js';
+import { formatBookingTime } from '../../lib/time.js';
+import { peso } from '../../lib/money.js';
+
+function Row({ label, children }) {
+  return (
+    <div className="flex justify-between gap-4 py-3">
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-right font-medium">{children}</dd>
+    </div>
+  );
+}
+
+// Everything the customer sees about one booking. `onHoldExpired` re-checks with the server.
+export default function BookingView({ booking, onHoldExpired }) {
+  const info = STATUS_INFO[booking.status];
+  const { dateLabel, timeLabel } = formatBookingTime(booking.startAt, booking.hours);
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <Badge tone={info.tone}>{info.label}</Badge>
+        <h1 className="display mt-4 text-[clamp(2.25rem,8vw,4.5rem)]">
+          {info.title}
+          <span className="text-accent">.</span>
+        </h1>
+        <p className="mt-4 max-w-xl text-lg text-muted">{info.text}</p>
+      </div>
+
+      <StatusTimeline status={booking.status} />
+
+      {booking.status === 'pending_payment' && booking.holdExpiresAt && (
+        <Card className="space-y-3">
+          <p className="label text-muted">Time left to pay</p>
+          <Countdown expiresAt={booking.holdExpiresAt} onExpire={onHoldExpired} />
+          <p>
+            Amount to pay: <span className="font-mono font-medium text-accent">{peso(booking.amountDue)}</span>
+          </p>
+          {/* Slice 4 replaces this note with the GCash QR and the screenshot upload. */}
+          <p className="text-sm text-muted">
+            Online payment is being set up. For now, call us before the timer ends to keep this table.
+          </p>
+        </Card>
+      )}
+
+      {booking.status === 'rejected' && booking.rejectReason && (
+        <Card>
+          <p className="label text-muted">Reason</p>
+          <p className="mt-2">{booking.rejectReason}</p>
+        </Card>
+      )}
+
+      <Card>
+        <p className="label text-muted">Booking code</p>
+        <p className="mt-2 font-mono text-4xl font-medium tracking-wide">{booking.ref}</p>
+
+        <dl className="mt-6 divide-y divide-line border-t border-line">
+          <Row label="Name">{booking.customerName}</Row>
+          <Row label="Table">Table {booking.tableNo}</Row>
+          <Row label="Date">{dateLabel}</Row>
+          <Row label="Time">{timeLabel}</Row>
+          <Row label="Total">
+            <span className="font-mono">{peso(booking.totalAmount)}</span>
+          </Row>
+        </dl>
+      </Card>
+
+      {canBookAgain(booking.status) && <Button to="/book">Book a table</Button>}
+    </div>
+  );
+}

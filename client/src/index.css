@@ -95,3 +95,13 @@
     }
   }
 }
+
+/* Taken slots in the booking grid: a quiet diagonal hatch, so "taken" is not shown by colour alone. */
+@utility taken-stripes {
+  background-color: var(--color-surface-2);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    color-mix(in oklab, var(--color-line) 80%, transparent) 6px 7px
+  );
+}
