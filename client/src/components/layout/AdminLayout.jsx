@@ -4,11 +4,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import Alert from '../ui/Alert.jsx';
 import Skeleton from '../ui/Skeleton.jsx';
 import { useAdminMe, useLogout } from '../../hooks/useAdminAuth.js';
+import { useAdminSummary } from '../../hooks/useAdminQueries.js';
 import { content } from '../../lib/content.js';
 
 const tabs = [
   { to: '/admin', label: 'Today', end: true },
-  { to: '/admin/payments', label: 'Payments' },
+  { to: '/admin/payments', label: 'Payments', countKey: 'awaitingReview' },
   { to: '/admin/bookings', label: 'Bookings' },
   { to: '/admin/settings', label: 'Settings' },
 ];
@@ -27,6 +28,16 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: summary } = useAdminSummary();
+  const awaiting = summary?.awaitingReview ?? 0;
+
+  // Show the number of payments waiting in the browser tab too, for when the panel is in the background.
+  useEffect(() => {
+    document.title = `${awaiting > 0 ? `(${awaiting}) ` : ''}Admin · ${content.hallName}`;
+    return () => {
+      document.title = content.hallName;
+    };
+  }, [awaiting]);
 
   // Pressing Back can bring a page back exactly as it was left, frozen in the browser's
   // back/forward cache, without running any code. After a logout that would put an admin
@@ -75,6 +86,12 @@ export default function AdminLayout() {
         {tabs.map((tab) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>
             {tab.label}
+            {summary?.[tab.countKey] > 0 && (
+              <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-accent-ink">
+                {summary[tab.countKey]}
+                <span className="sr-only"> waiting</span>
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>

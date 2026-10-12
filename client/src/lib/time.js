@@ -72,3 +72,12 @@ export function formatBookingTime(startAt, hours) {
     timeLabel: formatHourRange(startHour, startHour + hours),
   };
 }
+
+// How long ago something happened, in short form: "just now", "12 min", "3 h", "2 d".
+export function timeSince(date, now = Date.now()) {
+  const minutes = Math.floor((now - new Date(date).getTime()) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} h`;
+  return `${Math.floor(minutes / (60 * 24))} d`;
+}

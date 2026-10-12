@@ -71,3 +71,35 @@ test('login input is validated', async () => {
     assert.equal(await codeOf(res), 'VALIDATION');
   }
 });
+
+test('booking routes are closed without a session', async () => {
+  const origin = { Origin: 'http://localhost:5173' };
+  const id = 'a'.repeat(24);
+
+  for (const path of ['/summary', '/bookings', `/bookings/${id}`]) {
+    assert.equal((await fetch(api + path)).status, 401, path);
+  }
+  assert.equal((await post(`/bookings/${id}/approve`, {}, origin)).status, 401);
+  assert.equal((await post(`/bookings/${id}/reject`, { reason: 'No payment received' }, origin)).status, 401);
+});
+
+test('admin list filters and reject reasons are validated', async () => {
+  const { listBookingsSchema, rejectSchema, bookingIdSchema } = await import('../src/validators/adminValidators.js');
+  const id = '65f1c0ffee65f1c0ffee65f1';
+
+  assert.deepEqual(listBookingsSchema.parse({}), { page: 1 });
+  assert.deepEqual(listBookingsSchema.parse({ date: '2026-10-17', status: 'payment_review', page: '2' }), {
+    date: '2026-10-17',
+    status: 'payment_review',
+    page: 2,
+  });
+  for (const query of [{ date: '17/10/2026' }, { status: 'paid' }, { type: 'vip' }, { page: '0' }, { q: { $regex: '.*' } }, { status: ['confirmed', 'expired'] }]) {
+    assert.equal(listBookingsSchema.safeParse(query).success, false, JSON.stringify(query));
+  }
+
+  assert.equal(rejectSchema.parse({ id, reason: '  No payment   received ' }).reason, 'No payment received');
+  assert.equal(rejectSchema.safeParse({ id, reason: 'x' }).success, false);
+  assert.equal(rejectSchema.safeParse({ id, reason: 'x'.repeat(201) }).success, false);
+  assert.equal(bookingIdSchema.safeParse({ id: '123' }).success, false);
+  assert.equal(bookingIdSchema.safeParse({ id: { $ne: null } }).success, false);
+});
