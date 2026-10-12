@@ -1,0 +1,19 @@
+# Netlify site settings: Base directory = client
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Proxy the API so the browser sees one origin (first-party cookies, no CORS).
+# Replace the host with the real Render service URL.
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-RENDER-SERVICE.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Single-page app fallback. Must stay after the /api rule.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
