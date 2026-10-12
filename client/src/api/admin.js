@@ -1,4 +1,4 @@
-import { http } from './http.js';
+import { http, upload } from './http.js';
 
 export const login = (body) => http('/admin/login', { method: 'POST', body });
 export const logout = () => http('/admin/logout', { method: 'POST', body: {} });
@@ -26,3 +26,12 @@ export const cancelBookingAsAdmin = action('cancel'); // body: { refundDue }
 export const markNoShow = action('no-show');
 export const markComplete = action('complete');
 export const markRefunded = action('refunded');
+
+// Settings are read from the public /public/config endpoint (same fields); only saving is admin-only.
+export const saveSettings = (body) => http('/admin/settings', { method: 'PUT', body });
+
+export function uploadGcashQr(file, onProgress) {
+  const form = new FormData();
+  form.append('file', file);
+  return upload('/admin/settings/qr', form, onProgress);
+}

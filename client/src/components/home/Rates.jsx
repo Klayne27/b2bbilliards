@@ -5,9 +5,8 @@ import Skeleton from '../ui/Skeleton.jsx';
 import Alert from '../ui/Alert.jsx';
 import { peso } from '../../lib/money.js';
 
-function hours(n) {
-  return `${n} ${n === 1 ? 'hour' : 'hours'}`;
-}
+// "1 hour", "3 hours", "1 minute", "14 days": these numbers are settings the owner can change.
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function buildRules(config) {
   const payment =
@@ -17,10 +16,10 @@ function buildRules(config) {
 
   return [
     payment,
-    `Your slot is held for ${config.holdMinutes} minutes while you pay.`,
-    `Book up to ${hours(config.maxHoursPerBooking)} at a time, up to ${config.maxAdvanceDays} days ahead.`,
-    `Cancel at least ${hours(config.cancelCutoffHours)} before your start time for a full refund.`,
-    `Arrive within ${config.noShowGraceMinutes} minutes of your start time, or the table may be released without a refund.`,
+    `Your slot is held for ${count(config.holdMinutes, 'minute')} while you pay.`,
+    `Book up to ${count(config.maxHoursPerBooking, 'hour')} at a time, up to ${count(config.maxAdvanceDays, 'day')} ahead.`,
+    `Cancel at least ${count(config.cancelCutoffHours, 'hour')} before your start time for a full refund.`,
+    `Arrive within ${count(config.noShowGraceMinutes, 'minute')} of your start time, or the table may be released without a refund.`,
   ];
 }
 

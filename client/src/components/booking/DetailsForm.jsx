@@ -59,7 +59,7 @@ export default function DetailsForm({ amountDue, holdMinutes, isPending, onSubmi
       </Button>
 
       <p className="text-sm text-muted">
-        We hold your table for {holdMinutes} minutes while you pay by GCash. By reserving you agree to our cancellation
+        We hold your table for {holdMinutes} {holdMinutes === 1 ? 'minute' : 'minutes'} while you pay by GCash. By reserving you agree to our cancellation
         and no-show rules, and to us using your name and number to manage this booking.
       </p>
     </form>

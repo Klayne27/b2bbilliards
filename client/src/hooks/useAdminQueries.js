@@ -9,6 +9,8 @@ import {
   markNoShow,
   markRefunded,
   rejectBooking,
+  saveSettings,
+  uploadGcashQr,
 } from '../api/admin.js';
 
 // The admin panel has no push notifications yet, so it re-checks every 30 seconds
@@ -51,3 +53,20 @@ export const useCancelAsAdmin = () => useBookingAction(({ id, refundDue }) => ca
 export const useMarkNoShow = () => useBookingAction((id) => markNoShow(id));
 export const useMarkComplete = () => useBookingAction((id) => markComplete(id));
 export const useMarkRefunded = () => useBookingAction((id) => markRefunded(id));
+
+// Saving returns the new settings. Putting them straight into the ['config'] cache updates
+// every page that shows a rate, hours, or policy without another request.
+function useSettingsAction(mutationFn) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn,
+    onSuccess: (config) => {
+      queryClient.setQueryData(['config'], config);
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+    },
+  });
+}
+
+export const useSaveSettings = () => useSettingsAction((body) => saveSettings(body));
+export const useUploadGcashQr = () => useSettingsAction((file) => uploadGcashQr(file));

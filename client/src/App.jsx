@@ -12,7 +12,7 @@ const Login = lazy(() => import('./pages/admin/Login.jsx'));
 const Today = lazy(() => import('./pages/admin/Today.jsx'));
 const Payments = lazy(() => import('./pages/admin/Payments.jsx'));
 const Bookings = lazy(() => import('./pages/admin/Bookings.jsx'));
-const Placeholder = lazy(() => import('./pages/admin/Placeholder.jsx'));
+const Settings = lazy(() => import('./pages/admin/Settings.jsx'));
 
 // A new page should open at its top, not at the scroll position of the page before it.
 // Links with a #hash are left alone; Home scrolls to the section itself.
@@ -40,7 +40,7 @@ export default function App() {
             <Route index element={<Today />} />
             <Route path="payments" element={<Payments />} />
             <Route path="bookings" element={<Bookings />} />
-            <Route path="settings" element={<Placeholder title="Settings" slice={8} />} />
+            <Route path="settings" element={<Settings />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

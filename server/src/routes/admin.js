@@ -12,10 +12,13 @@ import {
   reject,
   summary,
 } from '../controllers/adminBookingsController.js';
+import { readSettings, saveSettings, uploadQr } from '../controllers/adminSettingsController.js';
 import { createSessionMiddleware } from '../config/session.js';
 import { checkOrigin, noStore, requireAdmin } from '../middleware/requireAdmin.js';
 import { loginLimiter } from '../middleware/rateLimits.js';
 import { validate } from '../middleware/validate.js';
+import { receiveImage } from '../middleware/upload.js';
+import { updateSettingsSchema } from '../validators/settingsValidators.js';
 import {
   adminCancelSchema,
   adminCreateSchema,
@@ -60,6 +63,11 @@ export function createAdminRouter() {
   router.post('/bookings/:id/no-show', validate(bookingIdSchema, withId), noShow);
   router.post('/bookings/:id/complete', validate(bookingIdSchema, withId), complete);
   router.post('/bookings/:id/refunded', validate(bookingIdSchema, withId), refunded);
+
+  router.get('/settings', readSettings);
+  router.put('/settings', validate(updateSettingsSchema, 'body', { plainMessages: true }), saveSettings);
+  // Same 5 MB limit and real file-type check as payment screenshots.
+  router.post('/settings/qr', receiveImage, uploadQr);
 
   return router;
 }
