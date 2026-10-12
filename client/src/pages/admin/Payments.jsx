@@ -2,13 +2,14 @@ import Alert from '../../components/ui/Alert.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
 import PaymentCard from '../../components/admin/PaymentCard.jsx';
-import { useAdminBookings } from '../../hooks/useAdminQueries.js';
+import { useAdminBookings, useMarkRefunded } from '../../hooks/useAdminQueries.js';
 import { formatBookingTime } from '../../lib/time.js';
 import { formatMobile } from '../../lib/phone.js';
 import { peso } from '../../lib/money.js';
 
 function RefundRow({ booking }) {
   const { dateLabel, timeLabel } = formatBookingTime(booking.startAt, booking.hours);
+  const refunded = useMarkRefunded();
 
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
@@ -21,7 +22,18 @@ function RefundRow({ booking }) {
           {booking.ref} · {dateLabel} · {timeLabel}
         </span>
       </span>
-      <span className="font-mono font-medium text-accent">{peso(booking.amountDue)}</span>
+      <span className="flex items-center gap-3">
+        <span className="font-mono font-medium text-accent">{peso(booking.amountDue)}</span>
+        <button
+          type="button"
+          disabled={refunded.isPending}
+          onClick={() => refunded.mutate(booking.id)}
+          className="label min-h-11 rounded-lg border border-line px-3 hover:bg-surface-2"
+        >
+          {refunded.isPending ? 'Saving…' : 'Mark sent'}
+        </button>
+      </span>
+      {refunded.isError && <span className="w-full text-sm text-danger">{refunded.error.message}</span>}
     </li>
   );
 }
@@ -65,7 +77,7 @@ export default function Payments() {
                 <RefundRow key={booking.id} booking={booking} />
               ))}
             </ul>
-            <p className="mt-3 text-sm text-muted">Marking a refund as sent is added in Slice 7.</p>
+            <p className="mt-3 text-sm text-muted">Send each refund in GCash first, then mark it as sent.</p>
           </>
         )}
       </section>

@@ -38,9 +38,14 @@ export async function createOnlineBooking(input, now = new Date()) {
     holdExpiresAt: new Date(now.getTime() + settings.holdMinutes * MINUTE_MS),
   };
 
-  // There is deliberately no "is this slot free?" query here. The insert IS the check:
-  // MongoDB accepts the whole document or rejects it with a duplicate-key error, so two
-  // requests arriving at the same instant cannot both succeed.
+  return insertBooking(fields);
+}
+
+// The one place a booking document is created, for customers and for the owner alike.
+// There is deliberately no "is this slot free?" query before it. The insert IS the check:
+// MongoDB accepts the whole document or rejects it with a duplicate-key error, so two
+// requests arriving at the same instant cannot both succeed.
+export async function insertBooking(fields) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await Booking.create({ ...fields, ref: generateRef() });

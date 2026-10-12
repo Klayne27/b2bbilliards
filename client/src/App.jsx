@@ -11,6 +11,7 @@ const AdminLayout = lazy(() => import('./components/layout/AdminLayout.jsx'));
 const Login = lazy(() => import('./pages/admin/Login.jsx'));
 const Today = lazy(() => import('./pages/admin/Today.jsx'));
 const Payments = lazy(() => import('./pages/admin/Payments.jsx'));
+const Bookings = lazy(() => import('./pages/admin/Bookings.jsx'));
 const Placeholder = lazy(() => import('./pages/admin/Placeholder.jsx'));
 
 // A new page should open at its top, not at the scroll position of the page before it.
@@ -38,7 +39,7 @@ export default function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Today />} />
             <Route path="payments" element={<Payments />} />
-            <Route path="bookings" element={<Placeholder title="Bookings" slice={7} />} />
+            <Route path="bookings" element={<Bookings />} />
             <Route path="settings" element={<Placeholder title="Settings" slice={8} />} />
           </Route>
 

@@ -12,9 +12,22 @@ const blockStyles = {
   completed: 'border-line bg-surface-2 text-muted',
 };
 
+// What to write on a block, and what to call its state.
+export function bookingLabel(booking) {
+  if (booking.type === 'block') return booking.note ?? 'Blocked';
+  return booking.customerName ?? (booking.type === 'walkin' ? 'Walk-in' : 'Customer');
+}
+
+function stateLabel(booking) {
+  if (booking.type === 'block') return 'Block';
+  if (booking.type === 'walkin' && booking.status === 'confirmed') return 'Walk-in';
+  return STATUS_INFO[booking.status].label;
+}
+
 // One day at a glance: hours down the side, one column per table, each booking drawn as a
-// block as tall as its hours. `currentHour` (or null) marks the row for "now".
-export default function Timeline({ bookings, tableCount, openHour, closeHour, currentHour, onSelect }) {
+// block as tall as its hours. `currentHour` (or null) marks the row for "now"; hours before
+// `firstOpenHour` are over and cannot take a new walk-in.
+export default function Timeline({ bookings, tableCount, openHour, closeHour, currentHour, firstOpenHour, onSelect, onPickEmpty }) {
   const hours = Array.from({ length: closeHour - openHour }, (_, i) => openHour + i);
   const tableNos = Array.from({ length: tableCount }, (_, i) => i + 1);
   const columns = `3.25rem repeat(${tableCount}, minmax(0, 1fr))`;
@@ -46,32 +59,40 @@ export default function Timeline({ bookings, tableCount, openHour, closeHour, cu
           </span>
         ))}
 
-        {/* Empty cells drawn first; bookings are placed on top of them. */}
+        {/* Empty cells are drawn first; bookings are placed on top and cover the ones they use. */}
         {hours.flatMap((hour, row) =>
           tableNos.map((tableNo) => (
-            <div
+            <button
               key={`${hour}-${tableNo}`}
+              type="button"
+              disabled={hour < firstOpenHour}
+              onClick={() => onPickEmpty(tableNo, hour)}
               style={{ gridColumn: tableNo + 1, gridRow: row + 1 }}
-              className={`rounded-lg border ${hour === currentHour ? 'border-accent/40' : 'border-line/60'}`}
-            />
+              aria-label={`Table ${tableNo}, ${formatHour(hour)}, empty. Add a walk-in or block.`}
+              className={`rounded-lg border text-muted/0 hover:text-muted disabled:opacity-40 ${
+                hour === currentHour ? 'border-accent/40' : 'border-line/60'
+              } enabled:hover:border-muted`}
+            >
+              +
+            </button>
           )),
         )}
 
         {visible.map((booking) => {
-          const row = manilaHour(booking.startAt) - openHour + 1;
-          const label = booking.customerName ?? booking.note ?? booking.type;
+          const startHour = manilaHour(booking.startAt);
+          const striped = booking.type === 'block' ? 'taken-stripes' : '';
 
           return (
             <button
               key={booking.id}
               type="button"
               onClick={() => onSelect(booking)}
-              style={{ gridColumn: booking.tableNo + 1, gridRow: `${row} / span ${booking.hours}` }}
-              aria-label={`Table ${booking.tableNo}, ${formatHour(manilaHour(booking.startAt))}, ${label}, ${STATUS_INFO[booking.status].label}`}
-              className={`flex min-w-0 flex-col items-start justify-start overflow-hidden rounded-lg border px-2 py-1 text-left ${blockStyles[booking.status]}`}
+              style={{ gridColumn: booking.tableNo + 1, gridRow: `${startHour - openHour + 1} / span ${booking.hours}` }}
+              aria-label={`Table ${booking.tableNo}, ${formatHour(startHour)}, ${bookingLabel(booking)}, ${stateLabel(booking)}`}
+              className={`z-[1] flex min-w-0 flex-col items-start justify-start overflow-hidden rounded-lg border px-2 py-1 text-left ${blockStyles[booking.status]} ${striped}`}
             >
-              <span className="w-full truncate text-sm font-semibold text-text">{label}</span>
-              <span className="label w-full truncate text-[0.625rem]">{STATUS_INFO[booking.status].label}</span>
+              <span className="w-full truncate text-sm font-semibold text-text">{bookingLabel(booking)}</span>
+              <span className="label w-full truncate text-[0.625rem]">{stateLabel(booking)}</span>
             </button>
           );
         })}

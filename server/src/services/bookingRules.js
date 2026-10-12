@@ -53,3 +53,35 @@ export function customerCancelCheck(booking, settings, now = new Date()) {
 
   return { allowed: false, code: 'CANNOT_CANCEL' };
 }
+
+// Rules for a walk-in or block added by the owner. He is trusted with more than a customer:
+// no lead time, no hour limit, no advance limit, closed dates allowed. What still applies:
+// the table must exist, the time must be inside opening hours, and it must not be over already
+// (the current hour is fine, because a walk-in usually starts "now").
+export function checkAdminBookingRules({ date, tableNo, startHour, hours }, settings, now = new Date()) {
+  if (tableNo < 1 || tableNo > settings.tableCount) {
+    throw new AppError(400, 'INVALID_TABLE', 'That table does not exist.');
+  }
+
+  if (hours < 1 || startHour < settings.openHour || startHour + hours > settings.closeHour) {
+    throw new AppError(400, 'OUTSIDE_HOURS', 'That time is outside opening hours.');
+  }
+
+  if (slotStart(date, startHour + hours).getTime() <= now.getTime()) {
+    throw new AppError(400, 'IN_THE_PAST', 'That time has already passed.');
+  }
+}
+
+// A no-show can be recorded once the grace period after the start time has passed.
+export function noShowAllowedFrom(booking, settings) {
+  return new Date(new Date(booking.startAt).getTime() + settings.noShowGraceMinutes * MINUTE_MS);
+}
+
+// When the owner ends a booking early, it is cut back to the end of the hour in progress
+// (never to less than one hour). Returns the new end time and hour count.
+export function earlyCompletion(booking, now = new Date()) {
+  const start = new Date(booking.startAt).getTime();
+  const elapsedHours = Math.ceil((now.getTime() - start) / HOUR_MS);
+  const hours = Math.min(booking.hours, Math.max(1, elapsedHours));
+  return { hours, endAt: new Date(start + hours * HOUR_MS) };
+}

@@ -17,3 +17,12 @@ export function listBookings(params = {}) {
 
 export const approveBooking = (id) => http(`/admin/bookings/${id}/approve`, { method: 'POST', body: {} });
 export const rejectBooking = (id, reason) => http(`/admin/bookings/${id}/reject`, { method: 'POST', body: { reason } });
+
+// Walk-in or block: { type, date, tableNo, startHour, hours, name, mobile, note }
+export const createAdminBooking = (body) => http('/admin/bookings', { method: 'POST', body });
+
+const action = (name) => (id, body = {}) => http(`/admin/bookings/${id}/${name}`, { method: 'POST', body });
+export const cancelBookingAsAdmin = action('cancel'); // body: { refundDue }
+export const markNoShow = action('no-show');
+export const markComplete = action('complete');
+export const markRefunded = action('refunded');

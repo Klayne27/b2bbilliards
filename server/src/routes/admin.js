@@ -1,11 +1,29 @@
 import { Router } from 'express';
 import { login, logout, me } from '../controllers/adminAuthController.js';
-import { approve, detail, list, reject, summary } from '../controllers/adminBookingsController.js';
+import {
+  approve,
+  cancel,
+  complete,
+  create,
+  detail,
+  list,
+  noShow,
+  refunded,
+  reject,
+  summary,
+} from '../controllers/adminBookingsController.js';
 import { createSessionMiddleware } from '../config/session.js';
 import { checkOrigin, noStore, requireAdmin } from '../middleware/requireAdmin.js';
 import { loginLimiter } from '../middleware/rateLimits.js';
 import { validate } from '../middleware/validate.js';
-import { bookingIdSchema, listBookingsSchema, loginSchema, rejectSchema } from '../validators/adminValidators.js';
+import {
+  adminCancelSchema,
+  adminCreateSchema,
+  bookingIdSchema,
+  listBookingsSchema,
+  loginSchema,
+  rejectSchema,
+} from '../validators/adminValidators.js';
 
 // The booking id comes from the URL, any other fields from the body; validate them together.
 const withId = (req) => ({ ...req.body, id: req.params.id });
@@ -35,6 +53,13 @@ export function createAdminRouter() {
   // Payment review. Approval is always this manual step by the logged-in owner.
   router.post('/bookings/:id/approve', validate(bookingIdSchema, withId), approve);
   router.post('/bookings/:id/reject', validate(rejectSchema, withId), reject);
+
+  // Walk-ins, blocks, and day-of actions.
+  router.post('/bookings', validate(adminCreateSchema), create);
+  router.post('/bookings/:id/cancel', validate(adminCancelSchema, withId), cancel);
+  router.post('/bookings/:id/no-show', validate(bookingIdSchema, withId), noShow);
+  router.post('/bookings/:id/complete', validate(bookingIdSchema, withId), complete);
+  router.post('/bookings/:id/refunded', validate(bookingIdSchema, withId), refunded);
 
   return router;
 }

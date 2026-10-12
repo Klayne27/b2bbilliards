@@ -1,5 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { approveBooking, getSummary, listBookings, rejectBooking } from '../api/admin.js';
+import {
+  approveBooking,
+  cancelBookingAsAdmin,
+  createAdminBooking,
+  getSummary,
+  listBookings,
+  markComplete,
+  markNoShow,
+  markRefunded,
+  rejectBooking,
+} from '../api/admin.js';
 
 // The admin panel has no push notifications yet, so it re-checks every 30 seconds
 // (and whenever the tab regains focus).
@@ -28,9 +38,16 @@ function useBookingAction(mutationFn) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'bookings'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'summary'] });
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
     },
   });
 }
 
 export const useApprovePayment = () => useBookingAction((id) => approveBooking(id));
 export const useRejectPayment = () => useBookingAction(({ id, reason }) => rejectBooking(id, reason));
+
+export const useCreateAdminBooking = () => useBookingAction((body) => createAdminBooking(body));
+export const useCancelAsAdmin = () => useBookingAction(({ id, refundDue }) => cancelBookingAsAdmin(id, { refundDue }));
+export const useMarkNoShow = () => useBookingAction((id) => markNoShow(id));
+export const useMarkComplete = () => useBookingAction((id) => markComplete(id));
+export const useMarkRefunded = () => useBookingAction((id) => markRefunded(id));
