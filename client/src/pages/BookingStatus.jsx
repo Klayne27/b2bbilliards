@@ -7,6 +7,7 @@ import Skeleton from '../components/ui/Skeleton.jsx';
 import LookupForm from '../components/booking/LookupForm.jsx';
 import BookingView from '../components/booking/BookingView.jsx';
 import { useBooking } from '../hooks/useBooking.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { clearRecentBooking, loadRecentBooking, saveRecentBooking } from '../lib/recentBooking.js';
 
 // The booking remembered on this phone, if it is the one the URL asks for (or the URL names none).
@@ -19,6 +20,7 @@ function initialCreds(refParam) {
 export default function BookingStatus() {
   const { ref: refParam } = useParams();
   const navigate = useNavigate();
+  usePageTitle('Your booking');
 
   // The code and mobile number used to load the booking. null means "show the lookup form".
   const [creds, setCreds] = useState(() => initialCreds(refParam));
@@ -49,7 +51,7 @@ export default function BookingStatus() {
   return (
     <>
       <Navbar />
-      <main className="container-page max-w-2xl space-y-8 pb-24 pt-10">
+      <main id="main" className="container-page max-w-2xl space-y-8 pb-24 pt-10">
         {showForm && (
           <>
             <SectionHeading as="h1" label="Your booking" title="Check a booking" />

@@ -5,6 +5,7 @@ import Button from '../../components/ui/Button.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import { useAdminMe, useLogin } from '../../hooks/useAdminAuth.js';
 import { content } from '../../lib/content.js';
+import { usePageTitle } from '../../hooks/usePageTitle.js';
 
 export default function Login() {
   const [values, setValues] = useState({ username: '', password: '' });
@@ -12,6 +13,7 @@ export default function Login() {
   const login = useLogin();
   const navigate = useNavigate();
   const location = useLocation();
+  usePageTitle('Admin log in');
 
   // Go back to the admin page the owner was trying to open, or to the dashboard.
   const destination = location.state?.from?.startsWith('/admin') ? location.state.from : '/admin';

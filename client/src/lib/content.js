@@ -1,19 +1,40 @@
-// Static copy and photos (BLUEPRINT.md D16). Everything marked PLACEHOLDER is replaced in Slice 9.
-// Numbers such as the rate and hours do NOT live here; they come from /api/public/config.
+// Static words and pictures for the public pages. EDIT THIS FILE to put in the real details.
+// Everything marked PLACEHOLDER below is a stand-in. The step-by-step guide is in README.md,
+// section "Before launch: replace the placeholders".
+//
+// NOT here: the rate, opening hours, booking rules, contact number, GCash details, and closed
+// dates. Those are changed on the website itself, at /admin -> Settings.
 
 export const content = {
+  // Also change it in /admin -> Settings and in client/index.html (title and og: tags).
   hallName: 'B2B Billiards',
-  city: 'Your City', // PLACEHOLDER
+
+  // PLACEHOLDER. Shown above the hero headline: "BILLIARDS · YOUR CITY".
+  city: 'Your City',
+
   heroHeadline: "Rack 'em up",
   heroText: 'Three tables, cold drinks, and a spot that stays open till midnight. Reserve yours in under a minute.',
 
-  address: ['123 Placeholder Street', 'Barangay Name, Your City', 'Philippines'], // PLACEHOLDER
-  mapsUrl: 'https://www.google.com/maps', // PLACEHOLDER: link to the hall's Google Maps pin
-  mapEmbedUrl: '', // PLACEHOLDER: Google Maps "Embed a map" src; the map section stays hidden while empty
-  facebookUrl: '', // PLACEHOLDER
+  // PLACEHOLDER. One entry per line of the address, as it should appear on the page.
+  // The second line is also shown in the footer.
+  address: ['123 Placeholder Street', 'Barangay Name, Your City', 'Philippines'],
 
-  heroImage: '', // PLACEHOLDER: wide photo of the hall
-  // PLACEHOLDER: six photos. While src is empty a labelled tile is shown instead.
+  // PLACEHOLDER. The link behind the "Open in Google Maps" button.
+  // In Google Maps: find the hall -> Share -> Copy link.
+  mapsUrl: 'https://www.google.com/maps',
+
+  // PLACEHOLDER (optional). Leave as '' to show no map on the page.
+  // In Google Maps: find the hall -> Share -> Embed a map -> Copy HTML, then paste ONLY the
+  // address inside src="..." here. It starts with https://www.google.com/maps/embed?pb=
+  mapEmbedUrl: '',
+
+  // PLACEHOLDER (optional). Wide photo behind the hero headline. Leave as '' for the plain glow.
+  // Put the file in client/public/photos/ and write its path like this: '/photos/hero.jpg'
+  heroImage: '',
+
+  // PLACEHOLDER. Six gallery photos. While `src` is '' a labelled grey tile is shown instead.
+  // Put the files in client/public/photos/ and set src to e.g. '/photos/tables.jpg'.
+  // `alt` describes the photo for people who cannot see it; keep it short and factual.
   gallery: [
     { src: '', alt: 'The three tables under the lamps' },
     { src: '', alt: 'A break shot' },

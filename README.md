@@ -45,13 +45,87 @@ Tests: `npm test` in `server/`.
 3. **Netlify** — New site from this repo. Base directory `client` (build command and publish folder come from `client/netlify.toml`). Before deploying, replace `YOUR-RENDER-SERVICE` in `client/netlify.toml` with the real Render host.
 4. Open the Netlify URL. The home page should show the rate and hours. `<site>/api/health` should report `"db":"connected"`.
 
-### Checking `TRUST_PROXY`
+### `TRUST_PROXY`
 
-`<site>/api/health` returns `ip`, your address as seen by the server. Compare it with your real public IP (search "what is my IP"). If it shows a proxy address instead, raise `TRUST_PROXY` by one on Render and check again. Rate limiting depends on this being right.
+The number of proxies between the customer and the server (Netlify, then Render). It was checked on the deployed site and `1` is correct. Rate limiting depends on it: if it were wrong, every visitor would look like the same IP address and one person's attempts would lock everyone out. Only revisit it if the hosting setup changes.
 
 ### Keep-warm
 
 Render's free tier sleeps after 15 idle minutes. While `KEEP_WARM_URL` is set, the server pings itself every 14 minutes to stay awake. After moving to a paid instance, delete `KEEP_WARM_URL`.
+
+## Before launch: replace the placeholders
+
+Everything below is a stand-in until you change it. Nothing here needs code knowledge beyond editing text between quotes.
+
+### 1. On the website itself: `/admin` → Settings
+
+Log in as the owner and set:
+
+| Setting | Currently |
+|---|---|
+| Contact number | `0917 000 0000` (fake) |
+| GCash account name | `B2B BILLIARDS` |
+| GCash number | `0917 000 0000` (fake) |
+| GCash QR code | none uploaded. In GCash: QR → Generate QR → save the image → upload it on the Settings page |
+| Rate, hours, booking rules, closed dates | the defaults; change if needed |
+
+These are saved in the database, so do this once on the **live** site (the dev database is separate).
+
+### 2. In one file: `client/src/lib/content.js`
+
+Each line to change is marked `PLACEHOLDER` and has a comment above it saying what to put.
+
+| Field | What to put |
+|---|---|
+| `city` | The city, shown above the hero headline |
+| `address` | The address, one line per entry |
+| `mapsUrl` | Google Maps → find the hall → Share → Copy link |
+| `mapEmbedUrl` | Optional. Google Maps → Share → Embed a map → copy only the address inside `src="..."`. Leave `''` for no map. |
+| `heroImage` | Optional. A wide photo behind the headline, e.g. `'/photos/hero.jpg'` |
+| `gallery` | Six photos: set each `src`, e.g. `'/photos/tables.jpg'`, and describe it in `alt` |
+| `heroHeadline`, `heroText`, `steps` | Reword if you like |
+
+**Photos:** put the files in `client/public/photos/` (there is a `README.txt` in that folder with sizes). A file saved there as `tables.jpg` is written in `content.js` as `'/photos/tables.jpg'`. Keep each under about 300 KB so the page stays fast on mobile data.
+
+### 3. Link preview: `client/index.html`
+
+Replace `https://YOUR-SITE.netlify.app` with the real site address in the two lines marked `<!-- replace -->`. This is what Messenger, Facebook, and Viber show when the link is shared. The preview picture is `client/public/og-image.png` (1200 × 630); swap it for a real photo with text if you prefer, keeping the same file name and size.
+
+If the hall's name ever changes, change it in three places: Settings, `hallName` in `content.js`, and the `<title>` and `og:` lines in `index.html`.
+
+### 4. Check your work
+
+```bash
+cd client
+npm run dev        # look at http://localhost:5173 on your phone's size
+npm run build      # must finish without errors before you deploy
+```
+
+Then commit and push; Netlify rebuilds the site by itself.
+
+## Launch checklist
+
+- [ ] Placeholders replaced (the four steps above)
+- [ ] Render: `SESSION_SECRET`, the three `CLOUDINARY_*` values, `CLIENT_ORIGIN` (exact site address, no trailing slash), and `MONGODB_URI` pointing at the production database
+- [ ] `npm run seed` run once on Render (Shell tab) with `ADMIN_USERNAME` and `ADMIN_PASSWORD` set, to create the owner account
+- [ ] Render moved to a paid instance, then `KEEP_WARM_URL` deleted (the free tier sleeps; the self-ping is only a stopgap)
+- [ ] Real GCash QR uploaded and scanned with a real GCash app from another phone
+- [ ] One real ₱100 booking made on a phone over mobile data: paid, screenshot uploaded, approved in the admin panel, shown as confirmed
+- [ ] The owner has done a full day's actions himself: approve, reject, walk-in, block, finish, no-show, cancel, refund sent, change a setting
+- [ ] Two phones try to book the same slot at once: one gets it, the other is told it was just taken
+- [ ] A backup routine is agreed (below)
+
+## Backups
+
+The free Atlas tier keeps **no automatic backups**. Until the database is on a paid tier, export it now and then (weekly is reasonable at this size):
+
+```bash
+# Needs the MongoDB Database Tools installed. Use the production connection string.
+mongodump --uri "mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/b2b_prod" --out backup-2026-10-12
+# To restore:  mongorestore --uri "<same string>" backup-2026-10-12
+```
+
+Keep the backup folder somewhere private; it contains customer names and mobile numbers. Payment screenshots live in Cloudinary (folder `b2b/proofs`) and can be deleted there once they are no longer needed.
 
 ## Owner account
 

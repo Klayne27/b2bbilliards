@@ -30,3 +30,8 @@ export function manilaDateKey(date = new Date()) {
 export function addDays(dateKey, days) {
   return new Date(Date.parse(`${dateKey}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
+
+// The hour of the day (0-23) in Manila for a UTC instant.
+export function manilaHour(date = new Date()) {
+  return new Date(date.getTime() + MANILA_OFFSET_MS).getUTCHours();
+}

@@ -1,0 +1,5 @@
+# Search engines may list the public pages, but not the owner's panel or individual bookings.
+User-agent: *
+Disallow: /admin
+Disallow: /booking
+Disallow: /api/

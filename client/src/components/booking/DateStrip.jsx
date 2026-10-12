@@ -15,7 +15,6 @@ export default function DateStrip({ dates, closedDates, value, onChange }) {
             type="button"
             disabled={closed}
             aria-pressed={selected}
-            aria-label={`${weekday} ${month} ${day}${closed ? ', closed' : ''}`}
             onClick={() => onChange(dateKey)}
             className={`flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-lg border transition-colors disabled:opacity-40 ${
               selected ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface hover:border-muted'

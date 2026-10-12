@@ -12,11 +12,14 @@ import Gallery from '../components/home/Gallery.jsx';
 import Hours from '../components/home/Hours.jsx';
 import Location from '../components/home/Location.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
+import Alert from '../components/ui/Alert.jsx';
 import { useConfig } from '../hooks/useConfig.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export default function Home() {
   // `config` is undefined while loading; each section shows skeletons for its numbers until then.
   const { data: config, isError } = useConfig();
+  usePageTitle();
 
   // Arriving at /#rates from another page: the browser tries to scroll before React
   // has rendered the section, so do it ourselves once the page is mounted.
@@ -28,11 +31,20 @@ export default function Home() {
   return (
     <>
       <Navbar />
-      <main>
+      <main id="main">
         <Hero />
-        <LiveStatus config={config} />
+        {/* If the settings cannot be loaded, say so once, and leave out the parts that are only numbers. */}
+        {isError ? (
+          <div className="container-page relative z-10 -mt-24">
+            <Alert className="mx-auto max-w-2xl">
+              We could not load today's hours and rates. Check your connection and refresh the page.
+            </Alert>
+          </div>
+        ) : (
+          <LiveStatus config={config} />
+        )}
         <Marquee config={config} />
-        <StatStrip config={config} />
+        {!isError && <StatStrip config={config} />}
         <Rates config={config} isError={isError} />
         <Steps />
         <Gallery />
@@ -42,7 +54,7 @@ export default function Home() {
             <SectionHeading label="Visit" title="Come play" />
             <div className="space-y-12">
               <div id="hours" className="scroll-mt-24">
-                <Hours config={config} />
+                {!isError && <Hours config={config} />}
               </div>
               <div id="location" className="scroll-mt-24">
                 <Location config={config} />

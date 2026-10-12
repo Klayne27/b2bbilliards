@@ -1,6 +1,9 @@
 import Button from '../components/ui/Button.jsx';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export default function NotFound() {
+  usePageTitle('Page not found');
+
   return (
     <main className="container-page flex min-h-dvh flex-col justify-center gap-6">
       <p className="label text-muted">Error 404</p>

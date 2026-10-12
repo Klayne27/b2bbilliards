@@ -36,7 +36,7 @@ export default function Rates({ config, isError }) {
             <p className="label text-muted">Any table</p>
             <p className="mt-3 flex items-baseline gap-3">
               <span className="font-mono text-6xl font-medium text-accent md:text-7xl">
-                {config ? peso(config.ratePerHour) : <Skeleton className="h-14 w-40" />}
+                {config ? peso(config.ratePerHour) : isError ? '—' : <Skeleton className="h-14 w-40" />}
               </span>
               <span className="text-muted">per hour</span>
             </p>
@@ -56,6 +56,8 @@ export default function Rates({ config, isError }) {
                   </li>
                 ))}
               </ul>
+            ) : isError ? (
+              <p className="mt-3 text-muted">Booking rules will show here once the page can reach us.</p>
             ) : (
               <Skeleton className="mt-3 h-40 w-full" />
             )}

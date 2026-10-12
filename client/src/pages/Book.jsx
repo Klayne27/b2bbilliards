@@ -12,6 +12,7 @@ import DurationPicker from '../components/booking/DurationPicker.jsx';
 import SummaryBar from '../components/booking/SummaryBar.jsx';
 import DetailsForm from '../components/booking/DetailsForm.jsx';
 import { useConfig } from '../hooks/useConfig.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useAvailability } from '../hooks/useAvailability.js';
 import { useCreateBooking } from '../hooks/useBooking.js';
 import { bookableRows, maxConsecutiveFree } from '../lib/availability.js';
@@ -49,6 +50,7 @@ function StepLabel({ number, children }) {
 }
 
 export default function Book() {
+  usePageTitle('Book a table');
   const navigate = useNavigate();
   const { data: config, isError: configFailed } = useConfig();
   const [state, dispatch] = useReducer(reducer, null, () => ({ ...noSelection, date: manilaDateKey(), notice: null }));
@@ -113,7 +115,7 @@ export default function Book() {
   return (
     <>
       <Navbar />
-      <main className="container-page max-w-2xl space-y-10 pb-40 pt-10">
+      <main id="main" className="container-page max-w-2xl space-y-10 pb-40 pt-10">
         <SectionHeading as="h1" label="Book a table" title="Pick a time" />
 
         {configFailed && <Alert>We could not load the booking details. Please refresh the page.</Alert>}

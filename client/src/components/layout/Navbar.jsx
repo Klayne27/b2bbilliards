@@ -35,6 +35,13 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-20 pt-3">
+      {/* Invisible until focused with the Tab key; jumps past the menu to the page content. */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-5 focus:z-30 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-3 focus:font-semibold focus:text-accent-ink"
+      >
+        Skip to content
+      </a>
       <div className="container-page relative">
         <nav
           aria-label="Main"
