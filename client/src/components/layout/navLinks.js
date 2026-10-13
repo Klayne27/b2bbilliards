@@ -18,5 +18,9 @@ export const navItems = [
   // { label: 'Location', to: '/location' },
 ];
 
-// Shown in the phone menu only; on desktop the hero and footer already link to it.
-export const menuOnlyLinks = [{ to: '/booking', label: 'Check a booking' }];
+// Shown in the phone menu only. On desktop the city name in the navbar links to Location,
+// and the hero and footer link to Check a booking.
+export const menuOnlyLinks = [
+  { to: '/location', label: 'Location' },
+  { to: '/booking', label: 'Check a booking' },
+];

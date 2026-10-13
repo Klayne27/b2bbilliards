@@ -17,8 +17,7 @@ export default function Home() {
 
   return (
     <>
-      {/* No Book button up here: the bar at the bottom of the page does that job. */}
-      <Navbar bookButton={false} />
+      <Navbar />
       <main id="main">
         <Hero />
         {/* If the settings cannot be loaded, say so once, and leave out the parts that are only numbers. */}

@@ -7,7 +7,7 @@
 
 export const content = {
   // Also change it in /admin -> Settings and in client/index.html (title and og: tags).
-  hallName: 'B2B Billiards',
+  hallName: 'Back 2 Billiards',
 
   // PLACEHOLDER. Shown above the hero headline: "BILLIARDS · YOUR CITY".
   city: 'Caloocan City',
@@ -17,7 +17,7 @@ export const content = {
 
   // PLACEHOLDER. One entry per line of the address, as it should appear on the page.
   // The second line is also shown in the footer.
-  address: ['123 Placeholder Street', 'Barangay Name, Your City', 'Philippines'],
+  address: ['Blk 2 Lot 4, Almar Subd, Camarin Rd,', 'Barangay 177, Caloocan, Metro Manila'],
 
   // PLACEHOLDER. The link behind the "Open in Google Maps" button.
   // In Google Maps: find the hall -> Share -> Copy link.

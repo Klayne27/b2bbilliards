@@ -18,11 +18,15 @@ export default function Footer({ config }) {
     <footer className="border-t border-line ">
       <div className="container-page grid gap-10 py-12 md:grid-cols-3">
         <div>
-          <p className="text-2xl font-black uppercase tracking-tight">
+          <p className="text-2xl font-black uppercase tracking-tight ">
             {content.hallName}
             <span className="text-accent">.</span>
           </p>
+          <div className="leading-3.5">
+
+          <p className="mt-2 text-muted">{content.address[0]}</p>
           <p className="mt-2 text-muted">{content.address[1]}</p>
+          </div>
         </div>
 
         <div>
@@ -70,7 +74,7 @@ export default function Footer({ config }) {
                 className="inline-flex min-h-11 items-center"
               >
                 © {new Date().getFullYear()} {content.hallName}. All rights
-                reserved ·{" "}
+                reserved
               </p>
             </p>
           </div>

@@ -9,8 +9,7 @@ import { content } from "../../lib/content.js";
 
 const MOBILE = "mobile";
 
-// Pass bookButton={false} to leave out the Book button (Home has its own big one).
-export default function Navbar({ bookButton = true }) {
+export default function Navbar() {
   // Which menu is open: null, 'mobile' for the phone menu, or a dropdown's label.
   const [open, setOpen] = useState(null);
   const headerRef = useRef(null);
@@ -52,12 +51,12 @@ export default function Navbar({ bookButton = true }) {
       <div className="container-page relative">
         <nav
           aria-label="Main"
-          className="flex h-16 items-center justify-between gap-2 rounded-lg border border-line bg-bg/90 pl-4 pr-2 backdrop-blur sm:pl-5 md:pr-5"
+          className="flex h-16 items-center justify-between gap-2 rounded-lg border border-line bg-bg/90 pl-4 pr-2 backdrop-blur sm:pl-5"
         >
           <Link
             to="/"
             onClick={close}
-            className="flex min-h-11 items-center whitespace-nowrap text-base font-black max-[359px]:text-sm uppercase tracking-tight sm:text-lg"
+            className="flex min-h-11 items-center whitespace-nowrap text-base font-black max-[359px]:text-sm hover:text-accent transition duration-300 uppercase tracking-tight sm:text-lg"
           >
             {content.hallName}
             <span className="text-accent">.</span>
@@ -87,29 +86,28 @@ export default function Navbar({ bookButton = true }) {
             )}
           </ul>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 md:gap-5">
+            {/* Desktop: the city (a link to the Location page), then Book. Phones: Book, then the burger. */}
             <Link
-              to={"/location"}
+              to="/location"
               onClick={close}
-              className="label flex min-h-11 gap-2 items-center text-muted hover:text-text"
+              className="label hidden min-h-11 items-center gap-2 text-muted hover:text-accent duration-300 transition md:flex"
             >
-             <MapPin size={15}/> Caloocan City
+              <MapPin size={15} /> {content.city}
             </Link>
-            {/* {bookButton && (
-              <Button to="/book" onClick={close} className="min-h-11 px-4 sm:px-5">
-                Book
-              </Button>
-            )}
+            <Button to="/book" onClick={close} className="min-h-11 px-4 sm:px-5">
+              Book
+            </Button>
             <button
               type="button"
               onClick={() => toggle(MOBILE)}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
               className="flex h-11 w-11 items-center justify-center rounded-lg text-text hover:bg-surface-2 md:hidden"
             >
               {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button> */}
+            </button>
           </div>
         </nav>
 
