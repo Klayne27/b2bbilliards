@@ -34,9 +34,9 @@ export default function Home() {
         <Marquee config={config} />
         {/* <Steps /> */}
         {!isError && <StatStrip config={config} />}
-        <BookBand />
+        {/* <BookBand /> */}
       </main>
-      {/* <Footer config={config} /> */}
+      <Footer config={config} />
     </>
   );
 }

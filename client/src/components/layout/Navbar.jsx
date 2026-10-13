@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
-import { Menu, X } from 'lucide-react';
-import Button from '../ui/Button.jsx';
-import NavDropdown from './NavDropdown.jsx';
-import MobileMenu from './MobileMenu.jsx';
-import { navItems } from './navLinks.js';
-import { content } from '../../lib/content.js';
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
+import { MapPin, Menu, X } from "lucide-react";
+import Button from "../ui/Button.jsx";
+import NavDropdown from "./NavDropdown.jsx";
+import MobileMenu from "./MobileMenu.jsx";
+import { navItems } from "./navLinks.js";
+import { content } from "../../lib/content.js";
 
-const MOBILE = 'mobile';
+const MOBILE = "mobile";
 
 // Pass bookButton={false} to leave out the Book button (Home has its own big one).
 export default function Navbar({ bookButton = true }) {
@@ -16,7 +16,8 @@ export default function Navbar({ bookButton = true }) {
   const headerRef = useRef(null);
   const { pathname } = useLocation();
   const close = () => setOpen(null);
-  const toggle = (name) => setOpen((current) => (current === name ? null : name));
+  const toggle = (name) =>
+    setOpen((current) => (current === name ? null : name));
 
   useEffect(() => setOpen(null), [pathname]);
 
@@ -24,16 +25,16 @@ export default function Navbar({ bookButton = true }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setOpen(null);
+      if (event.key === "Escape") setOpen(null);
     };
     const onPointerDown = (event) => {
       if (!headerRef.current?.contains(event.target)) setOpen(null);
     };
-    window.addEventListener('keydown', onKeyDown);
-    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [open]);
 
@@ -53,7 +54,11 @@ export default function Navbar({ bookButton = true }) {
           aria-label="Main"
           className="flex h-16 items-center justify-between gap-2 rounded-lg border border-line bg-bg/90 pl-4 pr-2 backdrop-blur sm:pl-5 md:pr-5"
         >
-          <Link to="/" onClick={close} className="flex min-h-11 items-center whitespace-nowrap text-base font-black max-[359px]:text-sm uppercase tracking-tight sm:text-lg">
+          <Link
+            to="/"
+            onClick={close}
+            className="flex min-h-11 items-center whitespace-nowrap text-base font-black max-[359px]:text-sm uppercase tracking-tight sm:text-lg"
+          >
             {content.hallName}
             <span className="text-accent">.</span>
           </Link>
@@ -70,7 +75,11 @@ export default function Navbar({ bookButton = true }) {
                 />
               ) : (
                 <li key={item.label}>
-                  <Link to={item.to} onClick={close} className="label flex min-h-11 items-center text-muted hover:text-text">
+                  <Link
+                    to={item.to}
+                    onClick={close}
+                    className="label flex min-h-11 items-center text-muted hover:text-text"
+                  >
                     {item.label}
                   </Link>
                 </li>
@@ -79,7 +88,14 @@ export default function Navbar({ bookButton = true }) {
           </ul>
 
           <div className="flex items-center gap-1">
-            {bookButton && (
+            <Link
+              to={"/location"}
+              onClick={close}
+              className="label flex min-h-11 gap-2 items-center text-muted hover:text-text"
+            >
+             <MapPin size={15}/> Caloocan City
+            </Link>
+            {/* {bookButton && (
               <Button to="/book" onClick={close} className="min-h-11 px-4 sm:px-5">
                 Book
               </Button>
@@ -93,7 +109,7 @@ export default function Navbar({ bookButton = true }) {
               className="flex h-11 w-11 items-center justify-center rounded-lg text-text hover:bg-surface-2 md:hidden"
             >
               {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
+            </button> */}
           </div>
         </nav>
 

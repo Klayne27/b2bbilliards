@@ -10,7 +10,7 @@ export const content = {
   hallName: 'B2B Billiards',
 
   // PLACEHOLDER. Shown above the hero headline: "BILLIARDS · YOUR CITY".
-  city: 'Your City',
+  city: 'Caloocan City',
 
   heroHeadline: "Rack 'em up",
   heroText: 'Three tables, cold drinks, and a spot that stays open till midnight. Reserve yours in under a minute.',
@@ -36,12 +36,12 @@ export const content = {
   // Put the files in client/public/photos/ and set src to e.g. '/photos/tables.jpg'.
   // `alt` describes the photo for people who cannot see it; keep it short and factual.
   gallery: [
-    { src: '/photos/b2bgal1.jpg', alt: 'The three tables under the lamps' },
-    { src: '', alt: 'A break shot' },
-    { src: '', alt: 'The cue rack' },
-    { src: '', alt: 'Friends at a table' },
-    { src: '', alt: 'The entrance' },
-    { src: '', alt: 'Close-up of the rack' },
+    { src: '/photos/b2bgal4.jpg', alt: 'The three tables under the lamps' },
+    { src: '/photos/b2bgal3.jpg', alt: 'A break shot' },
+    { src: '/photos/b2bgal6.jpg', alt: 'The cue rack' },
+    { src: '/photos/btable1.jpg', alt: 'Friends at a table' },
+    { src: '/photos/btable2.jpg', alt: 'The entrance' },
+    { src: '/photos/btable3.jpg', alt: 'Close-up of the rack' },
   ],
 
   // PLACEHOLDER. Where customers read and leave reviews; shown on the Reviews page.

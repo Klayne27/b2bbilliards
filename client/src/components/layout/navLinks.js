@@ -15,7 +15,7 @@ export const navItems = [
       { to: '/reviews', label: 'Reviews' },
     ],
   },
-  { label: 'Location', to: '/location' },
+  // { label: 'Location', to: '/location' },
 ];
 
 // Shown in the phone menu only; on desktop the hero and footer already link to it.

@@ -16,9 +16,13 @@ export default function Hero() {
       </div>
 
       <div className="container-page relative flex min-h-[min(88svh,52rem)] flex-col justify-center pb-32 pt-36">
-        <p className="label text-muted">Billiards · {content.city}</p>
+        <div className='flex gap-2 items-center '>
 
-        <h1 className="display mt-4 text-[clamp(3.5rem,17vw,11rem)]">
+        <img src="/photos/b2blogo.png" className='size-12'/>
+        <p className="label text-muted">Back2Billiards · {content.city}</p>
+        </div>
+
+        <h1 className="display mt-4 text-[clamp(2rem,17vw,7rem)]">
           {content.heroHeadline}
           <span className="text-accent">.</span>
         </h1>
