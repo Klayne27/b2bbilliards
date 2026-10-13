@@ -1,6 +1,5 @@
 import PageShell from '../components/layout/PageShell.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
-import BookBand from '../components/ui/BookBand.jsx';
 import Alert from '../components/ui/Alert.jsx';
 import Skeleton from '../components/ui/Skeleton.jsx';
 import FindUs from '../components/location/FindUs.jsx';
@@ -21,8 +20,8 @@ export default function Location() {
 
       <section className="border-b border-line py-16 md:py-24">
         <div className="container-page grid gap-12 md:grid-cols-2 md:gap-16">
-          <FindUs config={config} />
           {isError ? <Alert>We could not load today's hours. Please refresh the page.</Alert> : <Hours config={config} />}
+          <FindUs config={config} />
         </div>
       </section>
 

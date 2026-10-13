@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Phone } from "lucide-react";
+import SocialIcon from "../ui/SocialIcon.jsx";
 import { content } from "../../lib/content.js";
 import { formatHourRange } from "../../lib/time.js";
 import { formatMobile } from "../../lib/phone.js";
@@ -27,6 +28,21 @@ export default function Footer({ config }) {
           <p className="mt-2 text-muted">{content.address[0]}</p>
           <p className="mt-2 text-muted">{content.address[1]}</p>
           </div>
+          <ul className="-ml-3 mt-3 flex">
+            {content.socials.map((social) => (
+              <li key={social.name}>
+                <a
+                  href={social.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${content.hallName} on ${social.name}`}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-accent"
+                >
+                  <SocialIcon name={social.icon} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div>

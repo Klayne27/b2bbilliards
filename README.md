@@ -79,10 +79,11 @@ Each line to change is marked `PLACEHOLDER` and has a comment above it saying wh
 |---|---|
 | `city` | The city, shown above the hero headline |
 | `address` | The address, one line per entry |
-| `mapsUrl` | Google Maps → find the hall → Share → Copy link |
-| `mapEmbedUrl` | Optional. Google Maps → Share → Embed a map → copy only the address inside `src="..."`. Leave `''` for no map. |
+| `mapEmbedUrl` | The map on the Location page. Google Maps → find the hall → Share → Embed a map → Copy HTML, then paste only the address inside `src="..."`. |
+| `mapsUrl` | The "Open in Google Maps" button. Google Maps → find the hall → Share → Copy link. |
 | `heroImage` | Optional. A wide photo behind the headline, e.g. `'/photos/hero.jpg'` |
 | `gallery` | Photos for the Gallery page: set each `src`, e.g. `'/photos/tables.jpg'`, and describe it in `alt` |
+| `socials` | The Facebook, Instagram, and TikTok links behind the footer icons. Remove a line to hide that icon. |
 | `reviewSites` | The links behind the Reviews page: the hall's Google Maps listing and Facebook page. Remove an entry the hall does not have. |
 | `heroHeadline`, `heroText`, `steps` | Reword if you like |
 

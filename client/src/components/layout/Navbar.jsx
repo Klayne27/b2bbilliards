@@ -91,7 +91,7 @@ export default function Navbar() {
             <Link
               to="/location"
               onClick={close}
-              className="label hidden min-h-11 items-center gap-2 text-muted hover:text-accent duration-300 transition md:flex"
+              className="label hidden min-h-11 items-center gap-2 text-muted hover:text-text duration-300 transition md:flex"
             >
               <MapPin size={15} /> {content.city}
             </Link>

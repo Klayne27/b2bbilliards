@@ -19,14 +19,15 @@ export const content = {
   // The second line is also shown in the footer.
   address: ['Blk 2 Lot 4, Almar Subd, Camarin Rd,', 'Barangay 177, Caloocan, Metro Manila'],
 
-  // PLACEHOLDER. The link behind the "Open in Google Maps" button.
-  // In Google Maps: find the hall -> Share -> Copy link.
-  mapsUrl: 'https://www.google.com/maps',
+  // The map on the Location page, pinned on the hall's own Google Maps listing.
+  // To change it: Google Maps -> find the hall -> Share -> Embed a map -> Copy HTML, then paste
+  // ONLY the address inside src="..." here. It starts with https://www.google.com/maps/embed?pb=
+  mapEmbedUrl:
+    'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d241.13929193867372!2d121.04641792329615!3d14.756142957817488!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397b10032c1995b%3A0x1d968fd83aeb07db!2sB2B%20Back2Billiards!5e0!3m2!1sen!2sph!4v1791868866570!5m2!1sen!2sph',
 
-  // PLACEHOLDER (optional). Leave as '' to show no map on the page.
-  // In Google Maps: find the hall -> Share -> Embed a map -> Copy HTML, then paste ONLY the
-  // address inside src="..." here. It starts with https://www.google.com/maps/embed?pb=
-  mapEmbedUrl: '',
+  // Where the "Open in Google Maps" button goes.
+  // To change it: Google Maps -> find the hall -> Share -> Copy link.
+  mapsUrl: 'https://maps.app.goo.gl/ZMMvKSHXDzpTyhFBA',
 
   // PLACEHOLDER (optional). Wide photo behind the hero headline. Leave as '' for the plain glow.
   // Put the file in client/public/photos/ and write its path like this: '/photos/hero.jpg'
@@ -42,6 +43,14 @@ export const content = {
     { src: '/photos/btable1.jpg', alt: 'Friends at a table' },
     { src: '/photos/btable2.jpg', alt: 'The entrance' },
     { src: '/photos/btable3.jpg', alt: 'Close-up of the rack' },
+  ],
+
+  // Social media links shown as icons in the footer. `icon` is one of: facebook, instagram, tiktok.
+  // Remove a line to hide that icon.
+  socials: [
+    { icon: 'facebook', name: 'Facebook', url: 'https://www.facebook.com/Back2Billiards' },
+    { icon: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/p/Dd_TKrnJt0K/?hl=en' },
+    { icon: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/@back2billiards' },
   ],
 
   // PLACEHOLDER. Where customers read and leave reviews; shown on the Reviews page.
