@@ -93,7 +93,7 @@ export default function Navbar() {
               onClick={close}
               className="label hidden min-h-11 items-center gap-2 text-muted hover:text-text duration-300 transition md:flex"
             >
-              <MapPin size={15} /> {content.city}
+              <MapPin size={14} /> {content.city}
             </Link>
             <Button to="/book" onClick={close} className="min-h-11 px-4 sm:px-5">
               Book

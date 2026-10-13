@@ -19,7 +19,7 @@ export default function Hero() {
         <div className='flex gap-2 items-center '>
 
         <img src="/photos/b2blogo.png" className='size-12'/>
-        <p className="label text-muted">Back2Billiards · {content.city}</p>
+        <p className="label text-accent">Back2Billiards · {content.city}</p>
         </div>
 
         <h1 className="display mt-4 text-[clamp(2rem,17vw,7rem)]">
