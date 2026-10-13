@@ -1,5 +1,6 @@
 import { CalendarCheck, Search } from 'lucide-react';
 import Button from '../ui/Button.jsx';
+import FadeIn from '../ui/FadeIn.jsx';
 import { content } from '../../lib/content.js';
 
 export default function Hero() {
@@ -16,20 +17,24 @@ export default function Hero() {
       </div>
 
       <div className="container-page relative flex min-h-[min(88svh,52rem)] flex-col justify-center pb-32 pt-36">
-        <div className='flex gap-2 items-center '>
+        <FadeIn className="flex items-center gap-2">
 
         <img src="/photos/b2blogo.png" className='size-12'/>
         <p className="label text-accent">Back2Billiards · {content.city}</p>
-        </div>
+        </FadeIn>
 
-        <h1 className="display mt-4 text-[clamp(2rem,17vw,7rem)]">
-          {content.heroHeadline}
-          <span className="text-accent">.</span>
-        </h1>
+        <FadeIn delay={0.1}>
+          <h1 className="display mt-4 text-[clamp(2rem,17vw,7rem)]">
+            {content.heroHeadline}
+            <span className="text-accent">.</span>
+          </h1>
+        </FadeIn>
 
-        <p className="mt-6 max-w-xl text-lg text-muted md:text-xl">{content.heroText}</p>
+        <FadeIn delay={0.2}>
+          <p className="mt-6 max-w-xl text-lg text-muted md:text-xl">{content.heroText}</p>
+        </FadeIn>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <FadeIn delay={0.3} className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button to="/book">
             <CalendarCheck className="h-5 w-5" />
             Book a table
@@ -38,7 +43,7 @@ export default function Hero() {
             <Search className="h-5 w-5" />
             Check a booking
           </Button>
-        </div>
+        </FadeIn>
       </div>
     </section>
   );

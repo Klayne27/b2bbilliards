@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 import Navbar from '../components/layout/Navbar.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
+import FadeIn from '../components/ui/FadeIn.jsx';
 import Alert from '../components/ui/Alert.jsx';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -115,8 +116,10 @@ export default function Book() {
   return (
     <>
       <Navbar />
-      <main id="main" className="container-page max-w-2xl space-y-10 pb-40 pt-10">
-        <SectionHeading as="h1" label="Book a table" title="Pick a time" />
+      <main id="main" className="container-page space-y-10 pb-40 pt-10">
+        <FadeIn>
+          <SectionHeading as="h1" label="Book a table" title="Pick a time" />
+        </FadeIn>
 
         {configFailed && <Alert>We could not load the booking details. Please refresh the page.</Alert>}
         {state.notice && <Alert>{state.notice}</Alert>}
@@ -185,7 +188,7 @@ export default function Book() {
         )}
 
         {hasSelection && config && state.showDetails && (
-          <section ref={detailsRef} className="scroll-mt-28">
+          <section ref={detailsRef} className="max-w-2xl scroll-mt-28">
             <StepLabel number="04">Your details</StepLabel>
 
             <Card className="mb-6 flex items-center justify-between gap-4">

@@ -15,13 +15,13 @@ export default function Rates() {
 
   return (
     <PageShell>
-      <PageHeader label="Pricing" title="Rates" narrow>
+      <PageHeader label="Pricing" title="Rates">
         One simple price for every table, every day.
       </PageHeader>
 
       <section className="border-b border-line py-16 md:py-24">
         <div className="container-page">
-          <div className="mx-auto max-w-3xl space-y-6">
+          <div className="space-y-6">
             <h2 className="label text-muted">Current rate</h2>
             {isError && <Alert>We could not load the current rates. Please refresh the page.</Alert>}
 
@@ -44,7 +44,7 @@ export default function Rates() {
 
       <section className="py-16 md:py-24">
         <div className="container-page">
-          <div className="mx-auto max-w-3xl space-y-6">
+          <div className="space-y-6">
             <h2 className="label text-muted">Questions</h2>
 
             {config ? (

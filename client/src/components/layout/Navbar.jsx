@@ -51,7 +51,7 @@ export default function Navbar() {
       <div className="container-page relative">
         <nav
           aria-label="Main"
-          className="flex h-16 items-center justify-between gap-2 rounded-lg border border-line bg-bg/90 pl-4 pr-2 backdrop-blur sm:pl-5"
+          className="flex h-16 items-center justify-between gap-2 rounded-lg border border-text/10 bg-bg/55 pl-4 pr-2 backdrop-blur-xl backdrop-saturate-150 sm:pl-5"
         >
           <Link
             to="/"
